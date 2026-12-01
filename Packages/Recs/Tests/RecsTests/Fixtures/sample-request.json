@@ -1,0 +1,18 @@
+{
+  "depth": "extraDeep",
+  "depthConfirmed": true,
+  "undertoneScore": 0.3,
+  "rednessScore": -0.2,
+  "chromaScore": -0.4,
+  "contrast": "high",
+  "skinLab": { "l": 38.2, "a": 13.1, "b": 19.4 },
+  "upperLipLab": { "l": 31.0, "a": 12.0, "b": 10.5 },
+  "lowerLipLab": { "l": 43.5, "a": 22.0, "b": 11.0 },
+  "nuances": [
+    { "kind": "twoToneLips", "area": "lips", "severity": "moderate", "source": "scan" },
+    { "kind": "dryness", "area": "lips", "source": "user" }
+  ],
+  "market": "CA",
+  "category": "lips",
+  "budget": "drugstore"
+}

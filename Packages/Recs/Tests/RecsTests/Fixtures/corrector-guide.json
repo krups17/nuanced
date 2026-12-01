@@ -1,0 +1,12 @@
+{
+  "veryFair": "pink to peach",
+  "fair": "pink to peach",
+  "light": "peach",
+  "lightMedium": "peach",
+  "medium": "peach to apricot",
+  "mediumDeep": "apricot to orange",
+  "deep": "orange",
+  "veryDeep": "orange to red-orange",
+  "extraDeep": "red-orange to red",
+  "ultraDeep": "red"
+}

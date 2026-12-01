@@ -1,0 +1,186 @@
+{
+  "products": [
+    {
+      "brand": "Sample Beauty",
+      "productName": "Velvet Cream Lipstick",
+      "category": "lips",
+      "productType": "lipstick",
+      "shadeName": "Cocoa Rose",
+      "shadeColor": {
+        "hex": "#8A4B4A",
+        "plainName": "medium rosy brown",
+        "method": "estimatedFromShadeDescription",
+        "confidence": "medium"
+      },
+      "formula": {
+        "finish": "satin",
+        "coverage": "full",
+        "consistency": "medium",
+        "texture": "creamy, glides on without dragging",
+        "settlesIntoLines": "no",
+        "emphasisesTexture": "no",
+        "hydration": "hydrating"
+      },
+      "wear": {
+        "wearTime": "about 4 hours, longer with a liner",
+        "oxidation": "none",
+        "transfer": "medium",
+        "notes": "Fades evenly rather than leaving a ring."
+      },
+      "price": { "amount": 16.99, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Sample Beauty", "url": "https://www.samplebeauty.example/products/velvet-cream-lipstick-cocoa-rose" }
+      ],
+      "deepSkin": {
+        "evidence": "wearerReports",
+        "summary": "Reviewers with deep skin say it shows true to the swatch and doesn't turn ashy."
+      },
+      "twoToneLips": {
+        "upperLip": "Opaque enough to cover the deeper upper lip, so both lips read as the same rosy brown.",
+        "lowerLip": "Reads as a rosy brown, close to the swatch."
+      },
+      "nuanceNotes": [
+        {
+          "ref": "n1",
+          "handling": "suited",
+          "note": "Described as hydrating; reviewers with dry lips say it stays comfortable for hours.",
+          "sourceUrls": ["https://www.example.org/reviews/velvet-cream-lipstick"]
+        },
+        {
+          "ref": "n2",
+          "handling": "suited",
+          "note": "Full coverage evens out the two tones in one or two layers.",
+          "sourceUrls": ["https://www.example.org/reviews/velvet-cream-lipstick"]
+        }
+      ],
+      "flags": [],
+      "verdict": "great",
+      "reasons": [
+        "A rosy brown that shows up on deep skin without going ashy.",
+        "Covers both lips evenly and stays comfortable on dry lips."
+      ],
+      "sources": [
+        { "url": "https://www.example.com/sample-beauty/velvet-cream-lipstick", "title": "Velvet Cream Lipstick", "supports": ["shade", "formula"] },
+        { "url": "https://www.samplebeauty.example/products/velvet-cream-lipstick-cocoa-rose", "title": "Velvet Cream Lipstick – Cocoa Rose", "supports": ["price", "wear"] },
+        { "url": "https://www.example.org/reviews/velvet-cream-lipstick", "title": "Velvet Cream Lipstick reviews", "supports": ["deepSkin", "formula"] }
+      ]
+    },
+    {
+      "brand": "Example Cosmetics",
+      "productName": "Glass Shine Lip Gloss",
+      "category": "lips",
+      "productType": "lipGloss",
+      "shadeName": "Nude Pearl",
+      "shadeColor": {
+        "hex": "#D9A38F",
+        "plainName": "light peachy nude with pearl",
+        "method": "estimatedFromReviews",
+        "confidence": "low"
+      },
+      "formula": {
+        "finish": "glossy",
+        "coverage": "sheer",
+        "consistency": "thin",
+        "texture": "slick, non-sticky gloss",
+        "settlesIntoLines": "unknown",
+        "emphasisesTexture": "unknown",
+        "hydration": "neutral"
+      },
+      "wear": { "wearTime": "1–2 hours", "oxidation": "unknown", "transfer": "high", "notes": null },
+      "price": { "amount": 9.49, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Example Cosmetics", "url": "https://www.examplecosmetics.example/glass-shine-lip-gloss" }
+      ],
+      "deepSkin": {
+        "evidence": "wearerReports",
+        "summary": "Several reviewers with deep skin say the pearl reads whitish on them."
+      },
+      "twoToneLips": {
+        "upperLip": "Too sheer to cover the deeper upper lip, so the two tones stay visible.",
+        "lowerLip": "Shows as a pale, slightly whitish shine."
+      },
+      "nuanceNotes": [
+        { "ref": "n1", "handling": "noEvidence", "note": "No evidence found.", "sourceUrls": [] },
+        {
+          "ref": "n2",
+          "handling": "conflicts",
+          "note": "Sheer, so the deeper lip shows through; wearers pair it with a liner to even out the two tones.",
+          "sourceUrls": ["https://www.example.org/reviews/glass-shine"]
+        }
+      ],
+      "flags": [
+        { "flag": "sheerOnDeepLips", "note": "Sheer formula: your own lip colour shows through." },
+        { "flag": "ashyRisk", "note": "Wearers with deep skin describe the pearl as whitish." }
+      ],
+      "verdict": "skip",
+      "reasons": [
+        "The pearl reads whitish on deep skin in wearer reviews.",
+        "Too sheer to even out two-tone lips on its own."
+      ],
+      "sources": [
+        { "url": "https://www.examplecosmetics.example/glass-shine-lip-gloss", "title": "Glass Shine Lip Gloss", "supports": ["shade", "formula", "price", "wear"] },
+        { "url": "https://www.example.org/reviews/glass-shine", "title": "Glass Shine on deep skin", "supports": ["deepSkin", "flags"] }
+      ]
+    },
+    {
+      "brand": "Placeholder Labs",
+      "productName": "Satin Lip Liner",
+      "category": "lips",
+      "productType": "lipLiner",
+      "shadeName": "Espresso",
+      "shadeColor": { "hex": null, "plainName": null, "method": "unknown", "confidence": "low" },
+      "formula": {
+        "finish": "satin",
+        "coverage": "unknown",
+        "consistency": "unknown",
+        "texture": null,
+        "settlesIntoLines": "unknown",
+        "emphasisesTexture": "unknown",
+        "hydration": "unknown"
+      },
+      "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+      "price": { "amount": null, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Placeholder Labs", "url": "https://placeholderlabs.example/satin-lip-liner" }
+      ],
+      "deepSkin": { "evidence": "none", "summary": null },
+      "twoToneLips": {
+        "upperLip": "Used to line and fill the upper lip so it matches the lower one before a sheer colour.",
+        "lowerLip": "Line only; the lower lip is usually already lighter."
+      },
+      "nuanceNotes": [
+        { "ref": "n1", "handling": "noEvidence", "note": "No evidence found.", "sourceUrls": [] },
+        {
+          "ref": "n2",
+          "handling": "suited",
+          "note": "Wearers with two-tone lips use it to fill the deeper lip before gloss.",
+          "sourceUrls": ["https://www.example.org/reviews/satin-lip-liner"]
+        }
+      ],
+      "flags": [],
+      "verdict": "good",
+      "reasons": ["A deep brown liner that wearers use to even out two-tone lips. The exact shade colour wasn't published."],
+      "sources": [
+        { "url": "https://placeholderlabs.example/satin-lip-liner", "title": "Satin Lip Liner", "supports": ["shade", "formula"] },
+        { "url": "https://www.example.org/reviews/satin-lip-liner", "title": "Satin Lip Liner reviews", "supports": [] }
+      ]
+    }
+  ],
+  "notes": "Hand-written sample for previews and tests. The brands, shades, prices and URLs are fictional.",
+  "meta": {
+    "cached": false,
+    "model": "sample",
+    "promptVersion": "recs-2026-12-01b",
+    "category": "lips",
+    "market": "CA",
+    "generatedAt": "2026-12-01T18:00:00Z",
+    "expiresAt": "2026-12-08T18:00:00Z",
+    "searches": 7,
+    "nuances": [
+      { "ref": "n1", "kind": "dryness", "area": "lips", "severity": null, "detail": null },
+      { "ref": "n2", "kind": "twoToneLips", "area": "lips", "severity": "moderate", "detail": null }
+    ],
+    "nuancesNotApplicable": [],
+    "dropped": { "count": 0, "reasons": [] }
+  }
+}
