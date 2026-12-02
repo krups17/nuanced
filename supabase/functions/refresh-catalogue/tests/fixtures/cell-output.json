@@ -1,0 +1,176 @@
+{
+  "products": [
+    {
+      "brand": "Sample Beauty",
+      "productName": "Velvet Cream Lipstick",
+      "category": "lips",
+      "productType": "lipstick",
+      "formula": {
+        "finish": "satin",
+        "coverage": "full",
+        "consistency": "medium",
+        "texture": "creamy, glides on without dragging",
+        "settlesIntoLines": "no",
+        "emphasisesTexture": "no",
+        "hydration": "hydrating"
+      },
+      "wear": { "wearTime": "about 4 hours", "oxidation": "none", "transfer": "medium", "notes": null },
+      "price": { "amount": 16.99, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Shoppers Drug Mart", "url": "https://www.shoppersdrugmart.ca/sample-velvet-cream-lipstick" }
+      ],
+      "deepSkin": {
+        "evidence": "wearerReports",
+        "summary": "Reviewers with deep skin say the deeper shades show true to the swatch."
+      },
+      "range": { "shadeCount": 24, "deepShadeCount": 7, "deepShadesShareUndertone": "no", "notes": null },
+      "nuanceNotes": [
+        {
+          "kind": "twoToneLips",
+          "handling": "suited",
+          "note": "Full coverage evens out both lips in one or two layers.",
+          "sourceUrls": ["https://www.example.org/reviews/velvet-cream-lipstick"]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.example.com/sample-beauty/velvet-cream-lipstick",
+          "title": "model's title",
+          "supports": ["shade", "formula", "range"]
+        },
+        {
+          "url": "https://www.shoppersdrugmart.ca/sample-velvet-cream-lipstick",
+          "title": null,
+          "supports": ["price", "wear"]
+        },
+        { "url": "https://www.example.org/reviews/velvet-cream-lipstick", "title": null, "supports": ["deepSkin"] }
+      ],
+      "shades": [
+        {
+          "shadeName": "Cocoa Rose",
+          "shadeColor": {
+            "hex": "#8A4B4A",
+            "plainName": "medium rosy brown",
+            "method": "estimatedFromShadeDescription",
+            "confidence": "medium"
+          },
+          "flags": []
+        },
+        {
+          "shadeName": "Deep Fig",
+          "shadeColor": {
+            "hex": "#5A2E33",
+            "plainName": "deep plum brown",
+            "method": "estimatedFromShadeDescription",
+            "confidence": "medium"
+          },
+          "flags": []
+        }
+      ]
+    },
+    {
+      "brand": "Example Cosmetics",
+      "productName": "Satin Lip Liner",
+      "category": "lips",
+      "productType": "lipLiner",
+      "formula": {
+        "finish": "satin",
+        "coverage": "unknown",
+        "consistency": "unknown",
+        "texture": null,
+        "settlesIntoLines": "unknown",
+        "emphasisesTexture": "unknown",
+        "hydration": "unknown"
+      },
+      "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+      "price": { "amount": 9.5, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Sephora Canada", "url": "https://www.sephora.com/ca/en/product/example-satin-lip-liner" }
+      ],
+      "deepSkin": { "evidence": "none", "summary": null },
+      "range": { "shadeCount": null, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+      "nuanceNotes": [
+        {
+          "kind": "twoToneLips",
+          "handling": "suited",
+          "note": "Wearers with two-tone lips fill the deeper lip with it before gloss.",
+          "sourceUrls": ["https://www.example.org/reviews/satin-lip-liner"]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.sephora.com/ca/en/product/example-satin-lip-liner",
+          "title": null,
+          "supports": ["shade", "formula", "price"]
+        },
+        { "url": "https://www.example.org/reviews/satin-lip-liner", "title": null, "supports": [] }
+      ],
+      "shades": [
+        {
+          "shadeName": "Espresso",
+          "shadeColor": { "hex": null, "plainName": null, "method": "unknown", "confidence": "low" },
+          "flags": []
+        }
+      ]
+    },
+    {
+      "brand": "Placeholder Labs",
+      "productName": "Water Lip Tint",
+      "category": "lips",
+      "productType": "lipTint",
+      "formula": {
+        "finish": "natural",
+        "coverage": "sheer",
+        "consistency": "thin",
+        "texture": "watery stain",
+        "settlesIntoLines": "unknown",
+        "emphasisesTexture": "unknown",
+        "hydration": "neutral"
+      },
+      "wear": { "wearTime": "most of the day", "oxidation": "unknown", "transfer": "low", "notes": null },
+      "price": { "amount": null, "currency": "CAD", "market": "CA" },
+      "whereToBuy": [
+        { "store": "Placeholder Labs", "url": "https://placeholderlabs.example/water-lip-tint" }
+      ],
+      "deepSkin": {
+        "evidence": "wearerReports",
+        "summary": "Wearers with deep lips say it mostly shows their own lip colour."
+      },
+      "range": {
+        "shadeCount": 6,
+        "deepShadeCount": 0,
+        "deepShadesShareUndertone": "unknown",
+        "notes": "No shades made for deep lips."
+      },
+      "nuanceNotes": [
+        {
+          "kind": "twoToneLips",
+          "handling": "conflicts",
+          "note": "Sheer, so the difference between the two lips still shows.",
+          "sourceUrls": ["https://www.example.org/reviews/water-lip-tint"]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://placeholderlabs.example/water-lip-tint",
+          "title": null,
+          "supports": ["shade", "formula", "wear", "range"]
+        },
+        { "url": "https://www.example.org/reviews/water-lip-tint", "title": null, "supports": ["deepSkin", "flags"] }
+      ],
+      "shades": [
+        {
+          "shadeName": "Berry Wash",
+          "shadeColor": {
+            "hex": "#7A2E4A",
+            "plainName": "medium berry",
+            "method": "estimatedFromShadeDescription",
+            "confidence": "low"
+          },
+          "flags": [{ "flag": "sheerOnDeepLips", "note": "Wearers with deep lips say it barely shows." }]
+        }
+      ]
+    }
+  ],
+  "notes": "Hand-written sample for tests. The brands, shades, prices and pages are fictional."
+}

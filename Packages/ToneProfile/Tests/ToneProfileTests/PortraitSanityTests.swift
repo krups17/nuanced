@@ -62,7 +62,7 @@ import ToneProfile
         var lines = [
             "portrait-\(number): \(p.summary)",
             "  depth L* \(f(p.depth.lightness)) score \(f(p.depth.score)) \(p.depth.level.name)"
-                + " | family \(p.undertone.family.name), hue reading \(f(p.undertone.score)) \(p.undertone.label.name)"
+                + " | family \(p.undertone.family.name), hue reading \(f(p.undertone.hueScore)) \(p.undertone.hueLabel.name)"
                 + " (hue \(f(p.undertone.hueDegrees))°, typical \(f(p.undertone.typicalHueDegrees))°)"
                 + " | redness \(f(p.redness.score)) \(p.redness.label.name), olive lean \(p.oliveLean.rawValue)"
                 + " | chroma \(f(p.chroma.score)) \(p.chroma.label.name)",

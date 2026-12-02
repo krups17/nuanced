@@ -1,0 +1,541 @@
+[
+  {
+    "id": "demo-colour-co/even-skin-foundation",
+    "brand": "Demo Colour Co.",
+    "product_name": "Even Skin Foundation",
+    "category": "foundationConcealer",
+    "product_type": "foundation",
+    "formula": { "finish": "natural", "coverage": "medium", "consistency": "medium", "texture": "light liquid", "settlesIntoLines": "no", "emphasisesTexture": "no", "hydration": "hydrating" },
+    "wear": { "wearTime": "about 10 hours", "oxidation": "slight", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with very deep skin say the deepest shades match without going grey." },
+    "range_info": { "shadeCount": 40, "deepShadeCount": 12, "deepShadesShareUndertone": "no", "notes": "SAMPLE DATA." },
+    "offers": {
+      "CA": { "price": 42, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/demo-colour-co/even-skin-foundation" }] },
+      "US": { "price": 36, "currency": "USD", "buyLinks": [] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [
+      { "kind": "fineLines", "handling": "suited", "note": "SAMPLE DATA. Wearers with fine lines say it stays flexible and doesn't gather in them.", "sourceUrls": ["https://reviews.example/even-skin-foundation"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/demo-colour-co/even-skin-foundation", "title": "Even Skin Foundation (sample page)", "supports": ["shade", "formula", "range"] },
+      { "url": "https://reviews.example/even-skin-foundation", "title": "Sample reviews", "supports": ["deepSkin", "wear"] }
+    ],
+    "cells": ["base:CA:foundationConcealer:deep:olive", "base:CA:foundationConcealer:deep:warm", "base:CA:foundationConcealer:deepest:neutral", "base:US:foundationConcealer:light:neutral"],
+    "first_seen_at": "2026-11-24T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:15:32.123456+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "demo-colour-co/even-skin-foundation/1n-porcelain", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "1N Porcelain",
+        "shade_color": { "hex": "#F3D7C6", "plainName": "very light beige", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:US:foundationConcealer:light:neutral"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/3w-honey", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "3W Honey",
+        "shade_color": { "hex": "#C59E84", "plainName": "medium warm beige", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["base:US:foundationConcealer:light:neutral"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/5o-olive-bark", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "5O Olive Bark",
+        "shade_color": { "hex": "#8A735C", "plainName": "medium olive brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:deep:olive"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/5w-chestnut", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "5W Chestnut",
+        "shade_color": { "hex": "#92705B", "plainName": "medium warm brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:deep:warm"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/6n-walnut", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "6N Walnut",
+        "shade_color": { "hex": "#755848", "plainName": "deep neutral brown", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:deep:warm"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/7n-ebony", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "7N Ebony",
+        "shade_color": { "hex": "#5F4639", "plainName": "deep brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:deepest:neutral"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/even-skin-foundation/8r-onyx", "product_id": "demo-colour-co/even-skin-foundation", "shade_name": "8R Onyx",
+        "shade_color": { "hex": "#52342E", "plainName": "very deep red brown", "method": "estimatedFromReviews", "confidence": "low" },
+        "flags": [{ "flag": "runsWarm", "note": "SAMPLE DATA. Some wearers say it pulls red." }], "cells": ["base:CA:foundationConcealer:deepest:neutral"],
+        "first_seen_at": "2026-11-24T09:00:00+00:00", "last_verified_at": "2026-12-01T09:15:32+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "sample-beauty/soft-matte-foundation",
+    "brand": "Sample Beauty",
+    "product_name": "Soft Matte Foundation",
+    "category": "foundationConcealer",
+    "product_type": "foundation",
+    "formula": { "finish": "matte", "coverage": "full", "consistency": "thick", "texture": null, "settlesIntoLines": "yes", "emphasisesTexture": "yes", "hydration": "drying" },
+    "wear": { "wearTime": null, "oxidation": "noticeable", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "none", "summary": null },
+    "range_info": { "shadeCount": 20, "deepShadeCount": 0, "deepShadesShareUndertone": "unknown", "notes": "SAMPLE DATA. No shades for deep skin." },
+    "offers": {
+      "CA": { "price": 18.99, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/sample-beauty/soft-matte-foundation" }] }
+    },
+    "markets": ["CA"],
+    "nuance_notes": [],
+    "sources": [
+      { "url": "https://brand.example/sample-beauty/soft-matte-foundation", "title": "Soft Matte Foundation (sample page)", "supports": ["shade", "formula", "range", "price"] }
+    ],
+    "cells": ["base:CA:foundationConcealer:light:neutral"],
+    "first_seen_at": "2026-11-25T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "sample-beauty/soft-matte-foundation/beige", "product_id": "sample-beauty/soft-matte-foundation", "shade_name": "Beige",
+        "shade_color": { "hex": "#C59E84", "plainName": "medium beige", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:light:neutral"],
+        "first_seen_at": "2026-11-25T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "sample-beauty/soft-matte-foundation/ivory", "product_id": "sample-beauty/soft-matte-foundation", "shade_name": "Ivory",
+        "shade_color": { "hex": "#F3D7C6", "plainName": "very light beige", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:light:neutral"],
+        "first_seen_at": "2026-11-25T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "sample-beauty/soft-matte-foundation/sand", "product_id": "sample-beauty/soft-matte-foundation", "shade_name": "Sand",
+        "shade_color": { "hex": "#DDBAA5", "plainName": "light beige", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:foundationConcealer:light:neutral"],
+        "first_seen_at": "2026-11-25T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "sample-beauty/retired-foundation",
+    "brand": "Sample Beauty",
+    "product_name": "Retired Foundation",
+    "category": "foundationConcealer",
+    "product_type": "foundation",
+    "formula": { "finish": "unknown", "coverage": "unknown", "consistency": "unknown", "texture": null, "settlesIntoLines": "unknown", "emphasisesTexture": "unknown", "hydration": "unknown" },
+    "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+    "deep_skin": { "evidence": "none", "summary": null },
+    "range_info": { "shadeCount": null, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": null, "currency": "CAD", "buyLinks": [] } },
+    "markets": ["CA"],
+    "nuance_notes": [],
+    "sources": [{ "url": "https://brand.example/sample-beauty/retired-foundation", "title": null, "supports": ["shade"] }],
+    "cells": [],
+    "first_seen_at": "2026-10-01T09:00:00+00:00",
+    "last_verified_at": "2026-10-01T09:00:00+00:00",
+    "stale": true,
+    "shades": [
+      {
+        "id": "sample-beauty/retired-foundation/deep", "product_id": "sample-beauty/retired-foundation", "shade_name": "Deep",
+        "shade_color": { "hex": "#5F4639", "plainName": "deep brown", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": [],
+        "first_seen_at": "2026-10-01T09:00:00+00:00", "last_verified_at": "2026-10-01T09:00:00+00:00", "stale": true
+      }
+    ]
+  },
+  {
+    "id": "example-cosmetics/flex-concealer",
+    "brand": "Example Cosmetics",
+    "product_name": "Flex Concealer",
+    "category": "foundationConcealer",
+    "product_type": "concealer",
+    "formula": { "finish": "natural", "coverage": "full", "consistency": "thin", "texture": "fluid", "settlesIntoLines": "no", "emphasisesTexture": "no", "hydration": "hydrating" },
+    "wear": { "wearTime": "most of the day", "oxidation": "none", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep skin say the deep shades aren't ashy." },
+    "range_info": { "shadeCount": 30, "deepShadeCount": 8, "deepShadesShareUndertone": "no", "notes": null },
+    "offers": {
+      "CA": { "price": 32, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/example-cosmetics/flex-concealer" }] },
+      "US": { "price": 26, "currency": "USD", "buyLinks": [{ "store": "Sample Shop US", "url": "https://shop.example/us/example-cosmetics/flex-concealer" }] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [
+      { "kind": "fineLines", "handling": "suited", "note": "SAMPLE DATA. Wearers with fine lines under the eyes say it doesn't crease.", "sourceUrls": ["https://reviews.example/flex-concealer"] },
+      { "kind": "underEyeDarkness", "handling": "workable", "note": "SAMPLE DATA. Evens out light under-eye darkness; deeper darkness looks best with a corrector underneath.", "sourceUrls": ["https://reviews.example/flex-concealer"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/example-cosmetics/flex-concealer", "title": "Flex Concealer (sample page)", "supports": ["shade", "formula", "range", "price"] },
+      { "url": "https://reviews.example/flex-concealer", "title": "Sample reviews", "supports": ["deepSkin", "wear"] }
+    ],
+    "cells": ["undereye:CA:deep", "undereye:CA:deepest", "undereye:US:light"],
+    "first_seen_at": "2026-11-26T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "example-cosmetics/flex-concealer/deep-1", "product_id": "example-cosmetics/flex-concealer", "shade_name": "Deep 1",
+        "shade_color": { "hex": "#9F7961", "plainName": "medium warm brown", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["undereye:CA:deep"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "example-cosmetics/flex-concealer/deep-4", "product_id": "example-cosmetics/flex-concealer", "shade_name": "Deep 4",
+        "shade_color": { "hex": "#6A4F40", "plainName": "deep brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["undereye:CA:deepest"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "example-cosmetics/flex-concealer/light-2", "product_id": "example-cosmetics/flex-concealer", "shade_name": "Light 2",
+        "shade_color": { "hex": "#DDBAA5", "plainName": "light beige", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["undereye:US:light"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "placeholder-labs/colour-correct-stick",
+    "brand": "Placeholder Labs",
+    "product_name": "Colour Correct Stick",
+    "category": "foundationConcealer",
+    "product_type": "colorCorrector",
+    "formula": { "finish": "matte", "coverage": "full", "consistency": "thick", "texture": "firm stick", "settlesIntoLines": "yes", "emphasisesTexture": "unknown", "hydration": "neutral" },
+    "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "medium", "notes": null },
+    "deep_skin": { "evidence": "brandClaim", "summary": "SAMPLE DATA. The brand says the red shade is made for very deep skin." },
+    "range_info": { "shadeCount": 3, "deepShadeCount": 2, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": 24, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/placeholder-labs/colour-correct-stick" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [
+      { "kind": "underEyeDarkness", "handling": "suited", "note": "SAMPLE DATA. Wearers with deep skin say the red and orange shades cancel under-eye darkness well.", "sourceUrls": ["https://reviews.example/colour-correct-stick"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/placeholder-labs/colour-correct-stick", "title": "Colour Correct Stick (sample page)", "supports": ["shade", "formula", "range", "price", "deepSkin"] },
+      { "url": "https://reviews.example/colour-correct-stick", "title": "Sample reviews", "supports": [] }
+    ],
+    "cells": ["corrector:CA:deep", "corrector:CA:deepest", "corrector:CA:light"],
+    "first_seen_at": "2026-11-26T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "placeholder-labs/colour-correct-stick/orange", "product_id": "placeholder-labs/colour-correct-stick", "shade_name": "Orange",
+        "shade_color": { "hex": "#C66C35", "plainName": "medium orange", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["corrector:CA:deep"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "placeholder-labs/colour-correct-stick/peach", "product_id": "placeholder-labs/colour-correct-stick", "shade_name": "Peach",
+        "shade_color": { "hex": "#EAB695", "plainName": "light peach", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["corrector:CA:light"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "placeholder-labs/colour-correct-stick/red", "product_id": "placeholder-labs/colour-correct-stick", "shade_name": "Red",
+        "shade_color": { "hex": "#9C4236", "plainName": "deep brick red", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["corrector:CA:deepest"],
+        "first_seen_at": "2026-11-26T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "example-cosmetics/silk-corrector",
+    "brand": "Example Cosmetics",
+    "product_name": "Silk Corrector",
+    "category": "foundationConcealer",
+    "product_type": "colorCorrector",
+    "formula": { "finish": "natural", "coverage": "medium", "consistency": "thin", "texture": "fluid", "settlesIntoLines": "no", "emphasisesTexture": "no", "hydration": "hydrating" },
+    "wear": { "wearTime": null, "oxidation": "none", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep skin say it doesn't leave a grey cast." },
+    "range_info": { "shadeCount": 4, "deepShadeCount": 2, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": 29, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/example-cosmetics/silk-corrector" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [
+      { "kind": "fineLines", "handling": "suited", "note": "SAMPLE DATA. Wearers with fine lines say it stays smooth under concealer.", "sourceUrls": ["https://reviews.example/silk-corrector"] },
+      { "kind": "underEyeDarkness", "handling": "suited", "note": "SAMPLE DATA. Wearers say the orange shade evens out under-eye darkness on deep skin.", "sourceUrls": ["https://reviews.example/silk-corrector"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/example-cosmetics/silk-corrector", "title": "Silk Corrector (sample page)", "supports": ["shade", "formula", "range", "price"] },
+      { "url": "https://reviews.example/silk-corrector", "title": "Sample reviews", "supports": ["deepSkin"] }
+    ],
+    "cells": ["undereye:CA:deep"],
+    "first_seen_at": "2026-11-27T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "example-cosmetics/silk-corrector/deep-orange", "product_id": "example-cosmetics/silk-corrector", "shade_name": "Deep Orange",
+        "shade_color": { "hex": "#C66C35", "plainName": "medium orange", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["undereye:CA:deep"],
+        "first_seen_at": "2026-11-27T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "sample-beauty/velvet-cream-lipstick",
+    "brand": "Sample Beauty",
+    "product_name": "Velvet Cream Lipstick",
+    "category": "lips",
+    "product_type": "lipstick",
+    "formula": { "finish": "satin", "coverage": "full", "consistency": "medium", "texture": "creamy", "settlesIntoLines": "no", "emphasisesTexture": "no", "hydration": "hydrating" },
+    "wear": { "wearTime": "about 4 hours", "oxidation": "none", "transfer": "medium", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Reviewers with deep skin say the deeper shades show true to the swatch." },
+    "range_info": { "shadeCount": 24, "deepShadeCount": 7, "deepShadesShareUndertone": "no", "notes": null },
+    "offers": {
+      "CA": { "price": 16.99, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/sample-beauty/velvet-cream-lipstick" }] },
+      "US": { "price": 14, "currency": "USD", "buyLinks": [] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [
+      { "kind": "twoToneLips", "handling": "suited", "note": "SAMPLE DATA. Full coverage evens out both lips in one or two layers.", "sourceUrls": ["https://reviews.example/velvet-cream-lipstick"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/sample-beauty/velvet-cream-lipstick", "title": "Velvet Cream Lipstick (sample page)", "supports": ["shade", "formula", "range"] },
+      { "url": "https://reviews.example/velvet-cream-lipstick", "title": "Sample reviews", "supports": ["deepSkin", "wear", "price"] }
+    ],
+    "cells": ["lips-deep:CA:deep", "lips-twotone:CA"],
+    "first_seen_at": "2026-11-28T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00Z",
+    "stale": false,
+    "shades": [
+      {
+        "id": "sample-beauty/velvet-cream-lipstick/cocoa-rose", "product_id": "sample-beauty/velvet-cream-lipstick", "shade_name": "Cocoa Rose",
+        "shade_color": { "hex": "#84514C", "plainName": "deep rosy brown", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["lips-twotone:CA"],
+        "first_seen_at": "2026-11-28T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "sample-beauty/velvet-cream-lipstick/deep-fig", "product_id": "sample-beauty/velvet-cream-lipstick", "shade_name": "Deep Fig",
+        "shade_color": { "hex": "#5F3D43", "plainName": "deep plum brown", "method": "estimatedFromShadeDescription", "confidence": "medium" },
+        "flags": [], "cells": ["lips-deep:CA:deep"],
+        "first_seen_at": "2026-11-28T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "sample-beauty/velvet-cream-lipstick/old-rose", "product_id": "sample-beauty/velvet-cream-lipstick", "shade_name": "Old Rose",
+        "shade_color": { "hex": "#D2A795", "plainName": "light rosy beige", "method": "estimatedFromShadeDescription", "confidence": "low" },
+        "flags": [], "cells": [],
+        "first_seen_at": "2026-10-01T09:00:00+00:00", "last_verified_at": "2026-10-01T09:00:00+00:00", "stale": true
+      }
+    ]
+  },
+  {
+    "id": "placeholder-labs/water-lip-tint",
+    "brand": "Placeholder Labs",
+    "product_name": "Water Lip Tint",
+    "category": "lips",
+    "product_type": "lipTint",
+    "formula": { "finish": "natural", "coverage": "sheer", "consistency": "thin", "texture": "watery stain", "settlesIntoLines": "unknown", "emphasisesTexture": "unknown", "hydration": "neutral" },
+    "wear": { "wearTime": "most of the day", "oxidation": "unknown", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep lips say it mostly shows their own lip colour." },
+    "range_info": { "shadeCount": 6, "deepShadeCount": 0, "deepShadesShareUndertone": "unknown", "notes": "SAMPLE DATA. No shades made for deep lips." },
+    "offers": {
+      "CA": { "price": null, "currency": "CAD", "buyLinks": [] },
+      "US": { "price": 12, "currency": "USD", "buyLinks": [{ "store": "Sample Shop US", "url": "https://shop.example/us/placeholder-labs/water-lip-tint" }] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [
+      { "kind": "twoToneLips", "handling": "conflicts", "note": "SAMPLE DATA. Sheer, so the difference between the two lips still shows.", "sourceUrls": ["https://reviews.example/water-lip-tint"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/placeholder-labs/water-lip-tint", "title": "Water Lip Tint (sample page)", "supports": ["shade", "formula", "wear", "range"] },
+      { "url": "https://reviews.example/water-lip-tint", "title": "Sample reviews", "supports": ["deepSkin", "flags"] }
+    ],
+    "cells": ["lips-twotone:CA", "lips-twotone:US"],
+    "first_seen_at": "2026-11-28T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "placeholder-labs/water-lip-tint/berry-wash", "product_id": "placeholder-labs/water-lip-tint", "shade_name": "Berry Wash",
+        "shade_color": { "hex": "#84465F", "plainName": "deep berry", "method": "estimatedFromShadeDescription", "confidence": "low" },
+        "flags": [{ "flag": "sheerOnDeepLips", "note": "SAMPLE DATA. Wearers with deep lips say it barely shows." }], "cells": ["lips-twotone:CA", "lips-twotone:US"],
+        "first_seen_at": "2026-11-28T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "placeholder-labs/water-lip-tint/coral-wash", "product_id": "placeholder-labs/water-lip-tint", "shade_name": "Coral Wash",
+        "shade_color": { "hex": "#D5805A", "plainName": "medium coral", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["lips-twotone:US"],
+        "first_seen_at": "2026-11-28T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "example-cosmetics/satin-lip-liner",
+    "brand": "Example Cosmetics",
+    "product_name": "Satin Lip Liner",
+    "category": "lips",
+    "product_type": "lipLiner",
+    "formula": { "finish": "satin", "coverage": "unknown", "consistency": "unknown", "texture": null, "settlesIntoLines": "unknown", "emphasisesTexture": "unknown", "hydration": "unknown" },
+    "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+    "deep_skin": { "evidence": "none", "summary": null },
+    "range_info": { "shadeCount": null, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": 9.5, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/example-cosmetics/satin-lip-liner" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [
+      { "kind": "twoToneLips", "handling": "suited", "note": "SAMPLE DATA. Wearers with two-tone lips fill the deeper lip with it before gloss.", "sourceUrls": ["https://reviews.example/satin-lip-liner"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/example-cosmetics/satin-lip-liner", "title": "Satin Lip Liner (sample page)", "supports": ["shade", "formula", "price"] },
+      { "url": "https://reviews.example/satin-lip-liner", "title": null, "supports": [] }
+    ],
+    "cells": ["lips-twotone:CA"],
+    "first_seen_at": "2026-11-28T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "example-cosmetics/satin-lip-liner/espresso", "product_id": "example-cosmetics/satin-lip-liner", "shade_name": "Espresso",
+        "shade_color": { "hex": null, "plainName": null, "method": "unknown", "confidence": "low" },
+        "flags": [], "cells": ["lips-twotone:CA"],
+        "first_seen_at": "2026-11-28T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "demo-colour-co/glass-gloss",
+    "brand": "Demo Colour Co.",
+    "product_name": "Glass Gloss",
+    "category": "lips",
+    "product_type": "lipGloss",
+    "formula": { "finish": "glossy", "coverage": "unknown", "consistency": "thin", "texture": null, "settlesIntoLines": "unknown", "emphasisesTexture": "unknown", "hydration": "hydrating" },
+    "wear": { "wearTime": "about 2 hours", "oxidation": "unknown", "transfer": "high", "notes": null },
+    "deep_skin": { "evidence": "none", "summary": null },
+    "range_info": { "shadeCount": 12, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": 14, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/demo-colour-co/glass-gloss" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [],
+    "sources": [{ "url": "https://brand.example/demo-colour-co/glass-gloss", "title": "Glass Gloss (sample page)", "supports": ["shade", "formula", "price"] }],
+    "cells": ["lips-deep:CA:deepest"],
+    "first_seen_at": "2026-11-29T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "demo-colour-co/glass-gloss/bare", "product_id": "demo-colour-co/glass-gloss", "shade_name": "Bare",
+        "shade_color": { "hex": "#D2A795", "plainName": "light rosy beige", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["lips-deep:CA:deepest"],
+        "first_seen_at": "2026-11-29T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "sample-beauty/stay-matte-liquid-lip",
+    "brand": "Sample Beauty",
+    "product_name": "Stay Matte Liquid Lip",
+    "category": "lips",
+    "product_type": "liquidLipstick",
+    "formula": { "finish": "matte", "coverage": "full", "consistency": "thin", "texture": null, "settlesIntoLines": "no", "emphasisesTexture": "unknown", "hydration": "drying" },
+    "wear": { "wearTime": "all day", "oxidation": "none", "transfer": "low", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep skin say it's fully opaque in one coat." },
+    "range_info": { "shadeCount": 18, "deepShadeCount": 6, "deepShadesShareUndertone": "no", "notes": null },
+    "offers": { "CA": { "price": 19, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/sample-beauty/stay-matte-liquid-lip" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [
+      { "kind": "twoToneLips", "handling": "suited", "note": "SAMPLE DATA. Opaque in one coat, so both lips look the same.", "sourceUrls": ["https://reviews.example/stay-matte-liquid-lip"] },
+      { "kind": "dryness", "handling": "conflicts", "note": "SAMPLE DATA. Wearers with dry lips say it feels tight by midday.", "sourceUrls": ["https://reviews.example/stay-matte-liquid-lip"] }
+    ],
+    "sources": [
+      { "url": "https://brand.example/sample-beauty/stay-matte-liquid-lip", "title": "Stay Matte Liquid Lip (sample page)", "supports": ["shade", "formula", "range", "price"] },
+      { "url": "https://reviews.example/stay-matte-liquid-lip", "title": "Sample reviews", "supports": ["deepSkin", "wear"] }
+    ],
+    "cells": ["lips-deep:CA:deep", "lips-twotone:CA"],
+    "first_seen_at": "2026-11-29T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "sample-beauty/stay-matte-liquid-lip/plum-ink", "product_id": "sample-beauty/stay-matte-liquid-lip", "shade_name": "Plum Ink",
+        "shade_color": { "hex": "#5F3D43", "plainName": "deep plum brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["lips-deep:CA:deep"],
+        "first_seen_at": "2026-11-29T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "demo-colour-co/cheek-tint",
+    "brand": "Demo Colour Co.",
+    "product_name": "Cheek Tint",
+    "category": "blushBronzer",
+    "product_type": "blush",
+    "formula": { "finish": "satin", "coverage": "buildable", "consistency": "medium", "texture": null, "settlesIntoLines": "unknown", "emphasisesTexture": "no", "hydration": "unknown" },
+    "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep skin say the plum shade shows up." },
+    "range_info": { "shadeCount": 8, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": {
+      "CA": { "price": 22, "currency": "CAD", "buyLinks": [] },
+      "US": { "price": 18, "currency": "USD", "buyLinks": [{ "store": "Sample Shop US", "url": "https://shop.example/us/demo-colour-co/cheek-tint" }] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [],
+    "sources": [{ "url": "https://brand.example/demo-colour-co/cheek-tint", "title": "Cheek Tint (sample page)", "supports": ["shade", "formula", "price", "deepSkin"] }],
+    "cells": ["base:CA:blushBronzer:deep:cool", "base:US:blushBronzer:medium:warm"],
+    "first_seen_at": "2026-11-30T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "demo-colour-co/cheek-tint/coral", "product_id": "demo-colour-co/cheek-tint", "shade_name": "Coral",
+        "shade_color": { "hex": "#D08263", "plainName": "medium coral", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:US:blushBronzer:medium:warm"],
+        "first_seen_at": "2026-11-30T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      },
+      {
+        "id": "demo-colour-co/cheek-tint/plum", "product_id": "demo-colour-co/cheek-tint", "shade_name": "Plum",
+        "shade_color": { "hex": "#8D4A57", "plainName": "deep plum", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:blushBronzer:deep:cool"],
+        "first_seen_at": "2026-11-30T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "demo-colour-co/sun-bronzer",
+    "brand": "Demo Colour Co.",
+    "product_name": "Sun Bronzer",
+    "category": "blushBronzer",
+    "product_type": "bronzer",
+    "formula": { "finish": "matte", "coverage": "buildable", "consistency": "unknown", "texture": "pressed powder", "settlesIntoLines": "unknown", "emphasisesTexture": "no", "hydration": "unknown" },
+    "wear": { "wearTime": null, "oxidation": "unknown", "transfer": "unknown", "notes": null },
+    "deep_skin": { "evidence": "wearerReports", "summary": "SAMPLE DATA. Wearers with deep skin say the deep shade warms without going orange." },
+    "range_info": { "shadeCount": 4, "deepShadeCount": 1, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": { "CA": { "price": 28, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/demo-colour-co/sun-bronzer" }] } },
+    "markets": ["CA"],
+    "nuance_notes": [],
+    "sources": [{ "url": "https://brand.example/demo-colour-co/sun-bronzer", "title": "Sun Bronzer (sample page)", "supports": ["shade", "formula", "range", "price", "deepSkin"] }],
+    "cells": ["base:CA:blushBronzer:deepest:warm"],
+    "first_seen_at": "2026-11-30T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "demo-colour-co/sun-bronzer/deep", "product_id": "demo-colour-co/sun-bronzer", "shade_name": "Deep",
+        "shade_color": { "hex": "#684A35", "plainName": "deep warm brown", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:blushBronzer:deepest:warm"],
+        "first_seen_at": "2026-11-30T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  },
+  {
+    "id": "example-cosmetics/lash-lift-mascara",
+    "brand": "Example Cosmetics",
+    "product_name": "Lash Lift Mascara",
+    "category": "eyes",
+    "product_type": "mascara",
+    "formula": { "finish": "unknown", "coverage": "unknown", "consistency": "unknown", "texture": null, "settlesIntoLines": "unknown", "emphasisesTexture": "unknown", "hydration": "unknown" },
+    "wear": { "wearTime": "all day", "oxidation": "unknown", "transfer": "low", "notes": "SAMPLE DATA. Doesn't smudge, wearers say." },
+    "deep_skin": { "evidence": "none", "summary": null },
+    "range_info": { "shadeCount": 2, "deepShadeCount": null, "deepShadesShareUndertone": "unknown", "notes": null },
+    "offers": {
+      "CA": { "price": 15, "currency": "CAD", "buyLinks": [{ "store": "Sample Shop", "url": "https://shop.example/example-cosmetics/lash-lift-mascara" }] },
+      "US": { "price": 12, "currency": "USD", "buyLinks": [] }
+    },
+    "markets": ["CA", "US"],
+    "nuance_notes": [],
+    "sources": [{ "url": "https://brand.example/example-cosmetics/lash-lift-mascara", "title": "Lash Lift Mascara (sample page)", "supports": ["shade", "wear", "price"] }],
+    "cells": ["base:CA:eyes:deep:neutral"],
+    "first_seen_at": "2026-11-30T09:00:00+00:00",
+    "last_verified_at": "2026-12-01T09:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "example-cosmetics/lash-lift-mascara/black", "product_id": "example-cosmetics/lash-lift-mascara", "shade_name": "Black",
+        "shade_color": { "hex": "#272526", "plainName": "black", "method": "publishedHex", "confidence": "high" },
+        "flags": [], "cells": ["base:CA:eyes:deep:neutral"],
+        "first_seen_at": "2026-11-30T09:00:00+00:00", "last_verified_at": "2026-12-01T09:00:00+00:00", "stale": false
+      }
+    ]
+  }
+]

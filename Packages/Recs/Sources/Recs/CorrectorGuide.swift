@@ -1,8 +1,8 @@
 /// Which corrector colour usually cancels under-eye darkness, dark spots and darkness around the mouth at
 /// each skin depth: pink and peach on lighter skin through orange to red on deep skin.
 ///
-/// **Provisional**: common makeup-artist guidance, not validated. The server's prompt uses the same names
-/// (`CORRECTOR_BY_DEPTH` in supabase/functions/recommend/nuances.ts); both are tested against
+/// **Provisional**: common makeup-artist guidance, not validated. The catalogue research uses the same names
+/// (`CORRECTOR_BY_DEPTH` in supabase/functions/refresh-catalogue/nuances.ts); both are tested against
 /// Tests/RecsTests/Fixtures/corrector-guide.json, so change all three together.
 public enum CorrectorGuide {
     public struct Family: Sendable, Equatable {

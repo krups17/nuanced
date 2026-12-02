@@ -152,6 +152,7 @@ struct ConfidenceTests {
         for skin in [
             LabColor(l: .nan, a: 10, b: 15), LabColor(l: 50, a: .infinity, b: 15), LabColor(l: 50, a: 10, b: -.nan),
             LabColor(l: 120, a: 10, b: 15), LabColor(l: -5, a: 10, b: 15),
+            LabColor(l: 50, a: 1e300, b: 15), LabColor(l: 50, a: 10, b: -200),
         ] {
             #expect(throws: ToneProfileError.self) { try profiler.profile(ToneProfileInput(skin: skin)) }
         }

@@ -1,0 +1,42 @@
+{
+  "status": "provisional",
+  "seasons": [
+    { "season": "lightSpring",  "temperature":  0.5, "value": -1.0, "chroma":  0.3, "contrast": "low",
+      "tagline": "Light, warm and clear, like fresh spring flowers." },
+    { "season": "warmSpring",   "temperature":  1.0, "value": -0.3, "chroma":  0.5, "contrast": "medium",
+      "tagline": "Warm, golden and bright, like a sunny spring day." },
+    { "season": "brightSpring", "temperature":  0.4, "value":  0.0, "chroma":  1.0, "contrast": "high",
+      "tagline": "Clear, bright and warm-leaning, full of vivid colour." },
+    { "season": "lightSummer",  "temperature": -0.5, "value": -1.0, "chroma": -0.3, "contrast": "low",
+      "tagline": "Light, cool and gentle, like a soft summer sky." },
+    { "season": "coolSummer",   "temperature": -1.0, "value": -0.2, "chroma": -0.4, "contrast": "medium",
+      "tagline": "Cool, rosy and softly blended, like summer roses." },
+    { "season": "softSummer",   "temperature": -0.4, "value":  0.0, "chroma": -1.0, "contrast": "low",
+      "tagline": "Soft, muted and cool-leaning, like a misty summer morning." },
+    { "season": "softAutumn",   "temperature":  0.4, "value":  0.0, "chroma": -1.0, "contrast": "low",
+      "tagline": "Soft, muted and warm-leaning, like dried flowers and warm stone." },
+    { "season": "warmAutumn",   "temperature":  1.0, "value":  0.3, "chroma": -0.5, "contrast": "medium",
+      "tagline": "Warm, golden and earthy, like autumn leaves." },
+    { "season": "deepAutumn",   "temperature":  0.5, "value":  1.0, "chroma": -0.3, "contrast": "high",
+      "tagline": "Deep, rich and warm, like spices and polished wood." },
+    { "season": "deepWinter",   "temperature": -0.5, "value":  1.0, "chroma":  0.3, "contrast": "high",
+      "tagline": "Deep, rich and cool, like jewels by candlelight." },
+    { "season": "coolWinter",   "temperature": -1.0, "value":  0.3, "chroma":  0.5, "contrast": "high",
+      "tagline": "Cool, crisp and clear, like a frosty winter morning." },
+    { "season": "brightWinter", "temperature": -0.4, "value":  0.0, "chroma":  1.0, "contrast": "high",
+      "tagline": "Vivid, clear and cool-leaning, full of jewel-bright colour." }
+  ],
+  "decision": {
+    "axisWeights": { "temperature": 1.0, "value": 1.0, "chroma": 1.0 },
+    "undertoneVoteWeight": 2.0,
+    "metalVoteWeight": 1.0,
+    "priorTieBreak": 0.1,
+    "valuePrior": { "low": 0.0, "medium": 0.0, "high": 0.2 },
+    "faceOffBelowMargin": 0.35,
+    "contradictionGap": 0.75,
+    "lightValueCentre": 74,
+    "deepValueCentre": 34,
+    "depthPersonalisation": 0.35,
+    "photoOnlyConfidenceCap": 0.5
+  }
+}

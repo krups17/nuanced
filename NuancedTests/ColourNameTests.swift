@@ -1,6 +1,7 @@
 import FaceScan
 import Foundation
 import Testing
+import ToneProfile
 @testable import Nuanced
 
 struct ColourNameTests {
@@ -87,6 +88,61 @@ struct ColourNameTests {
         #expect(ColourName.depth(of: upper, comparedWith: lower) == nil)
         // Same name, under 3 L* apart: not a difference anyone would see.
         #expect(ColourName.depth(of: LabColor(l: 60, a: 18, b: 9), comparedWith: LabColor(l: 61.5, a: 18, b: 9)) == nil)
+    }
+
+    /// Skin of any depth, dimly or tint-lit, is a beige, tan or brown: never grey, charcoal or black,
+    /// and never deeper than "very deep". Always "<depth> <tone> <noun>", so no name is empty or odd.
+    @Test func skinNamesStayKind() {
+        let forbidden = ["grey", "black", "charcoal", "near", "fair", "dark", "ashy", "dusky", "extra", "ultra"]
+        let depths = ["lightest", "very light", "light", "light-medium", "medium", "medium-deep", "deep", "very deep"]
+        let tones = ["neutral", "rosy", "warm", "golden"]
+        let nouns = ["beige", "tan", "brown"]
+        for l in stride(from: 2.0, through: 96, by: 2) {
+            for a in stride(from: -6.0, through: 36, by: 3) {
+                for b in stride(from: -12.0, through: 48, by: 3) {
+                    let name = ColourName.skin(LabColor(l: l, a: a, b: b))
+                    #expect(!forbidden.contains(where: name.contains), "\(name)")
+                    var words = name.components(separatedBy: " ")
+                    let noun = words.removeLast(), tone = words.removeLast()
+                    #expect(nouns.contains(noun) && tones.contains(tone), "\(name)")
+                    #expect(depths.contains(words.joined(separator: " ")), "\(name)")
+                }
+            }
+        }
+        // The reviewer's examples: a muted mid-depth reading, and a dim selfie of very deep skin.
+        #expect(ColourName.skin(LabColor(l: 55, a: 2.5, b: 3)) == "deep neutral tan")
+        #expect(ColourName.skin(LabColor(l: 12, a: 3, b: 4)) == "very deep neutral brown")
+        #expect(ColourName.skin(LabColor(l: 3, a: 1, b: 1)) == "very deep neutral brown")
+    }
+
+    /// The skin name's depth is ToneProfile's, so results, profile and portrait agree (up to "very
+    /// deep", where the name stops).
+    @Test(arguments: ["portrait-1", "portrait-6"])
+    func skinNamesMatchTheProfileDepth(sample: String) throws {
+        let result = try Samples.result(sample)
+        let skin = try #require(result.skin?.combined.lab)
+        let profile = try ToneProfiler().profile(result)
+        #expect(ColourName.skin(skin).hasPrefix(ProfileWording.word(for: profile.depth.level) + " "))
+    }
+
+    @Test func lipNamesNeverSayBlackOrGrey() {
+        for l in stride(from: 2.0, through: 80, by: 3) {
+            for a in stride(from: -6.0, through: 50, by: 4) {
+                for b in stride(from: -20.0, through: 36, by: 4) {
+                    let name = ColourName.lips(LabColor(l: l, a: a, b: b))
+                    for word in ["grey", "black", "charcoal", "off-white"] {
+                        #expect(!name.contains(word), "\(name)")
+                    }
+                    let words = name.components(separatedBy: " ")
+                    #expect(words.count >= 2 && !words.contains(""), "\(name)")
+                    #expect(Set(words).count == words.count, "\(name)")
+                }
+            }
+        }
+        // Ordinary lips keep the general names.
+        #expect(ColourName.lips(LabColor(l: 45.02, a: 19.08, b: 10.57)) == "medium-deep dusty rose")
+        #expect(ColourName.lips(LabColor(l: 8, a: 6, b: 4)) == "very deep brown")
+        #expect(ColourName.lips(LabColor(l: 40, a: 2, b: 3)) == "deep muted brown")
     }
 
     @Test func spellsOutHexForVoiceOver() {

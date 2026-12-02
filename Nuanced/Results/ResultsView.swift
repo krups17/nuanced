@@ -4,20 +4,23 @@ import SwiftUI
 struct ResultsView: View {
     let outcome: ScanOutcome
     let onScanAgain: () -> Void
+    var onContinue: () -> Void = {}
 
     @State private var showsOutlines = true
 
     var body: some View {
         let result = outcome.result
         let tips = ScanAdvice.retakeTips(for: result.issues)
+        let outlines = MeasuredAreas.outlines(for: result)
 
         List {
             Section {
                 ScanPhotoView(outcome: outcome, showsOutlines: $showsOutlines)
                     .listRowInsets(EdgeInsets())
             } footer: {
-                Text(ResultsCopy.photoFooter(MeasuredAreas.outlines(for: result)))
+                if let footer = ResultsCopy.photoFooter(outlines) { Text(footer) }
             }
+            .themedRows()
 
             if !tips.isEmpty {
                 Section {
@@ -27,12 +30,13 @@ struct ResultsView: View {
                 } header: {
                     Text("For a more accurate scan")
                 } footer: {
-                    Text("These colours may be a little off until you scan again.")
+                    if let footer = ResultsCopy.retakeFooter(outlines) { Text(footer) }
                 }
+                .themedRows()
             }
 
-            skinSection(result)
-            lipsSection(result)
+            skinSection(result).themedRows()
+            lipsSection(result).themedRows()
 
             Section("Eyes") {
                 if let eyes = result.eyes {
@@ -41,12 +45,13 @@ struct ResultsView: View {
                     UnmeasuredRow(spokenTitle: "Eyes", reason: UnmeasuredReason.eyes(issues: result.issues))
                 }
             }
+            .themedRows()
 
             Section {
                 if let hair = result.hair {
                     SwatchRow(title: nil, spokenTitle: "Hair", reading: hair.color)
                 } else {
-                    UnmeasuredRow(spokenTitle: "Hair", reason: UnmeasuredReason.hair)
+                    UnmeasuredRow(spokenTitle: "Hair", reason: UnmeasuredReason.hair(issues: result.issues))
                 }
             } header: {
                 Text("Hair")
@@ -55,13 +60,23 @@ struct ResultsView: View {
                     Text("Measured just above your forehead. A hat or head covering there would be read as hair.")
                 }
             }
+            .themedRows()
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .themedScreen()
         .navigationTitle("Your colours")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onScanAgain) {
+                    Label("Scan again", systemImage: "arrow.counterclockwise")
+                }
+            }
+        }
         .bottomAction {
-            Button(action: onScanAgain) {
-                PrimaryLabel(title: "Scan again", systemImage: "arrow.counterclockwise")
+            Button(action: onContinue) {
+                PrimaryLabel(title: "Continue to your profile")
             }
             .primaryButtonStyle()
         }
@@ -70,14 +85,14 @@ struct ResultsView: View {
     private func skinSection(_ result: FaceScanResult) -> some View {
         Section {
             if let skin = result.skin {
-                SwatchRow(title: nil, spokenTitle: "Skin", reading: skin.combined)
+                SwatchRow(title: nil, spokenTitle: "Skin", reading: skin.combined, name: ColourName.skin)
                 DisclosureGroup("By area") {
                     ForEach(skin.regions, id: \.region) { area in
                         SkinAreaRow(area: area)
                     }
                 }
             } else {
-                UnmeasuredRow(spokenTitle: "Skin", reason: UnmeasuredReason.skin)
+                UnmeasuredRow(spokenTitle: "Skin", reason: UnmeasuredReason.skin(issues: result.issues))
             }
         } header: {
             Text("Skin")
@@ -93,11 +108,13 @@ struct ResultsView: View {
             if let lips = result.lips {
                 SwatchRow(
                     title: "Upper lip", spokenTitle: "Upper lip", reading: lips.upper,
-                    note: ResultsCopy.lipNote(lips.upper.lab, comparedWith: lips.lower.lab, otherLip: "lower lip")
+                    note: ResultsCopy.lipNote(lips.upper.lab, comparedWith: lips.lower.lab, otherLip: "lower lip"),
+                    name: ColourName.lips
                 )
                 SwatchRow(
                     title: "Lower lip", spokenTitle: "Lower lip", reading: lips.lower,
-                    note: ResultsCopy.lipNote(lips.lower.lab, comparedWith: lips.upper.lab, otherLip: "upper lip")
+                    note: ResultsCopy.lipNote(lips.lower.lab, comparedWith: lips.upper.lab, otherLip: "upper lip"),
+                    name: ColourName.lips
                 )
                 if lips.isTwoTone {
                     NoteRow(
@@ -123,9 +140,9 @@ private struct SkinAreaRow: View {
         AdaptiveRow(spacing: 12) {
             Group {
                 if let reading = area.reading {
-                    Swatch(lab: reading.lab, cornerRadius: 8)
+                    Swatch(lab: reading.lab, cornerRadius: min(swatchSize, 72) / 2)
                 } else {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    Circle()
                         .strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                 }
             }
@@ -133,19 +150,19 @@ private struct SkinAreaRow: View {
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.subheadline.weight(.semibold))
+                Text(name).font(Theme.Typography.subheadlineEmphasis)
                 if let reading = area.reading {
-                    Text("\(ColourName.describe(reading.lab).sentenceCased) · \(reading.hex)")
-                        .font(.footnote)
+                    Text("\(ColourName.skin(reading.lab).sentenceCased) · \(reading.hex)")
+                        .font(Theme.Typography.footnote)
                         .foregroundStyle(.secondary)
                     if !area.isIncluded {
                         Label("Not counted in your skin colour", systemImage: "minus.circle")
-                            .font(.footnote)
+                            .font(Theme.Typography.footnote)
                             .foregroundStyle(.secondary)
                     }
                 } else {
                     Text("Not enough clear skin to measure")
-                        .font(.footnote)
+                        .font(Theme.Typography.footnote)
                         .foregroundStyle(.secondary)
                 }
             }

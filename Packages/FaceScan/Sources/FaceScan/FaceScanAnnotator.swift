@@ -131,6 +131,14 @@ public enum FaceScanAnnotator {
         case .leftEyeWhite: "left eye white"
         case .rightEyeWhite: "right eye white"
         case .hair: "hair"
+        case .leftUnderEye: "left under-eye"
+        case .rightUnderEye: "right under-eye"
+        case .aboveLip: "above lip"
+        case .leftMouthCorner: "left mouth corner"
+        case .rightMouthCorner: "right mouth corner"
+        case .belowLip: "below lip"
+        case .leftLowerCheek: "left lower cheek"
+        case .rightLowerCheek: "right lower cheek"
         }
     }
 
@@ -144,6 +152,9 @@ public enum FaceScanAnnotator {
         case .leftIris, .rightIris: (1.0, 0.25, 0.25)
         case .leftEyeWhite, .rightEyeWhite: (0.55, 0.7, 1.0)
         case .hair: (0.75, 1.0, 0.2)
+        case .leftUnderEye, .rightUnderEye: (0.7, 0.5, 1.0)
+        case .aboveLip, .leftMouthCorner, .rightMouthCorner, .belowLip: (0.1, 0.8, 0.7)
+        case .leftLowerCheek, .rightLowerCheek: (0.6, 0.6, 0.6)
         }
         return CGColor(srgbRed: r, green: g, blue: b, alpha: 1)
     }

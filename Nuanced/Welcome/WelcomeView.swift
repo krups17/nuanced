@@ -12,11 +12,12 @@ struct WelcomeView: View {
                         ToneMark()
                         VStack(alignment: .leading, spacing: 8) {
                             Text(AppInfo.name)
-                                .font(.largeTitle.bold())
+                                .font(Theme.Typography.display)
                                 .accessibilityAddTraits(.isHeader)
                             Text("Colour analysis and makeup recs that get the details right.")
-                                .font(.title3)
+                                .font(Theme.Typography.lead)
                                 .foregroundStyle(.secondary)
+                                .lineSpacing(Theme.Typography.lineSpacing)
                         }
                     }
                     VStack(alignment: .leading, spacing: 28) {
@@ -49,6 +50,7 @@ struct WelcomeView: View {
             }
             .primaryButtonStyle()
         }
+        .themedScreen()
         .toolbar(.hidden, for: .navigationBar)
     }
 }
@@ -68,8 +70,11 @@ private struct FeatureRow: View {
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(text).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(Theme.Typography.headline)
+                Text(text)
+                    .font(Theme.Typography.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(Theme.Typography.lineSpacing)
             }
         }
         .accessibilityElement(children: .combine)
@@ -92,7 +97,7 @@ private struct ToneMark: View {
             ForEach(tones.indices, id: \.self) { index in
                 Circle()
                     .fill(tones[index])
-                    .overlay(Circle().strokeBorder(Color(.systemBackground), lineWidth: 3))
+                    .overlay(Circle().strokeBorder(Theme.Palette.background, lineWidth: 3))
                     .frame(width: size, height: size)
             }
         }

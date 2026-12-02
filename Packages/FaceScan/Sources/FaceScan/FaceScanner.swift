@@ -17,10 +17,14 @@ public enum FaceScanError: Error, Equatable, Sendable {
 public struct FaceScanMasks: Sendable {
     public var hair: CGImage?
     public var skin: CGImage?
+    /// Glasses (e.g. AVSemanticSegmentationMatte.glasses). Where it covers an under-eye band or its
+    /// cheek, the under-eyes aren't compared.
+    public var glasses: CGImage?
 
-    public init(hair: CGImage? = nil, skin: CGImage? = nil) {
+    public init(hair: CGImage? = nil, skin: CGImage? = nil, glasses: CGImage? = nil) {
         self.hair = hair
         self.skin = skin
+        self.glasses = glasses
     }
 }
 
@@ -68,10 +72,11 @@ public struct FaceScanner: Sendable {
         let bitmap = try SRGBBitmap(image, orientation: orientation)
         let hairMask = try masks.hair.map { try GrayMask($0, orientation: orientation) }
         let skinMask = try masks.skin.map { try GrayMask($0, orientation: orientation) }
+        let glassesMask = try masks.glasses.map { try GrayMask($0, orientation: orientation) }
         let detection = try VisionFaceDetector.detect(in: bitmap, wantsPersonMask: hairMask == nil)
         return try measure(
             bitmap: bitmap, face: detection.face,
-            personMask: detection.personMask, hairMask: hairMask, skinMask: skinMask
+            personMask: detection.personMask, hairMask: hairMask, skinMask: skinMask, glassesMask: glassesMask
         )
     }
 
@@ -81,7 +86,8 @@ public struct FaceScanner: Sendable {
         face: DetectedFace,
         personMask: GrayMask?,
         hairMask: GrayMask?,
-        skinMask: GrayMask?
+        skinMask: GrayMask?,
+        glassesMask: GrayMask? = nil
     ) throws -> FaceScanResult {
         guard let layout = RegionLayout.make(face.landmarks, imageWidth: bitmap.width, imageHeight: bitmap.height) else {
             throw FaceScanError.faceLandmarksUnavailable
@@ -149,14 +155,25 @@ public struct FaceScanner: Sendable {
         if Double(measured.reduce(0) { $0 + $1.clippedShadows }) / Double(total) > config.maxClippedFraction {
             issues.append(.clippedShadows)
         }
-        if let skin, let ratio = cheekLuminanceRatio(skin: skin, shapes: layout.skin, pixels: skinPixels),
-           ratio > config.maxCheekLuminanceRatio {
+        let cheekRatio = skin.flatMap { cheekLuminanceRatio(skin: $0, shapes: layout.skin, pixels: skinPixels) }
+        if let cheekRatio, cheekRatio > config.maxCheekLuminanceRatio {
             issues.append(.unevenLighting)
         }
         if let eyeWhite {
             if eyeWhite.lab.chroma > config.maxEyeWhiteChroma { issues.append(.colorCast) }
             if eyeWhite.lab.l < config.minEyeWhiteLightness { issues.append(.underexposed) }
         }
+
+        // Pigmentation reads the finished issue list and never adds to it.
+        let pigmentation = measurePigmentation(PigmentationContext(
+            layout: layout, skin: skin, skinPixels: skinPixels, lips: lips, eyes: eyes, face: face, issues: issues,
+            cheekLuminanceRatio: cheekRatio,
+            collect: { shape, masked in collect(shape, mask: masked ? skinMask : nil) },
+            glassesCover: { shape in
+                guard let glassesMask else { return false }
+                return Sampler.collect(shape, in: bitmap, configuration: config, include: within(glassesMask)).total > 0
+            }
+        ))
 
         // Hair
         let hairPixels: RegionPixels?
@@ -184,7 +201,8 @@ public struct FaceScanner: Sendable {
             issues: QualityIssue.allCases.filter(issues.contains),
             regions: layout.allShapes.filter { !$0.isEmpty }.map {
                 ScanRegion(kind: $0.kind, outline: $0.outline.map(\.cgPoint), holes: $0.holes.map { $0.map(\.cgPoint) })
-            }
+            },
+            pigmentation: pigmentation
         )
     }
 
@@ -235,12 +253,6 @@ public struct FaceScanner: Sendable {
               let l = left.reading.reading?.lab, let r = right.reading.reading?.lab
         else { return nil }
         let (lighter, darker) = l.l >= r.l ? (l, r) : (r, l)
-        func unshoneLightness(_ colors: [LabColor]) -> Double? {
-            let kept = RobustStatistics.inliers(RobustStatistics.withoutShine(colors, configuration: configuration),
-                                                configuration: configuration).map(\.l).sorted()
-            guard !kept.isEmpty else { return nil }
-            return kept[min(kept.count - 1, Int(Double(kept.count) * configuration.cheekLightnessPercentile))]
-        }
         guard (left.reading.isIncluded && right.reading.isIncluded)
                 || Self.couldBeInShadow(darker, of: lighter, configuration: configuration),
               let lightnessL = unshoneLightness(left.colors), let lightnessR = unshoneLightness(right.colors)
@@ -248,6 +260,15 @@ public struct FaceScanner: Sendable {
         let yl = ColorMath.luminance(fromLightness: lightnessL), yr = ColorMath.luminance(fromLightness: lightnessR)
         guard min(yl, yr) > 0 else { return .infinity }
         return max(yl, yr) / min(yl, yr)
+    }
+
+    /// A region's L* at `cheekLightnessPercentile` after shine and outlier removal: its unshone
+    /// surface, which a faint sheen (only ever added light) can't lift the way it lifts a median.
+    func unshoneLightness(_ colors: [LabColor]) -> Double? {
+        let kept = RobustStatistics.inliers(RobustStatistics.withoutShine(colors, configuration: configuration),
+                                            configuration: configuration).map(\.l).sorted()
+        guard !kept.isEmpty else { return nil }
+        return kept[min(kept.count - 1, Int(Double(kept.count) * configuration.cheekLightnessPercentile))]
     }
 
     /// Whether `darker` looks like `lighter` under less light (see `shadingComparison`). `false` when
@@ -267,12 +288,17 @@ public struct FaceScanner: Sendable {
     /// light. Re-lighting in linear light keeps this exact for very dark colours too, where Lab's own
     /// shading invariance (above L* ≈ 8) no longer holds. `nil` when the re-lit reference is grey.
     static func shadingComparison(_ color: LabColor, against reference: LabColor) -> (saturationRatio: Double, hueDifference: Double)? {
-        let scale = ColorMath.luminance(fromLightness: color.l) / max(ColorMath.luminance(fromLightness: reference.l), 1e-9)
-        let (r, g, b) = ColorMath.linearRGB(from: reference)
-        let relit = ColorMath.lab(linearRed: r * scale, green: g * scale, blue: b * scale)
-        let expected = RobustStatistics.saturation(relit)
+        let relitReference = relit(reference, toLightness: color.l)
+        let expected = RobustStatistics.saturation(relitReference)
         guard expected >= minComparableSaturation else { return nil }
-        return (RobustStatistics.saturation(color) / expected, color.hueDifference(from: relit))
+        return (RobustStatistics.saturation(color) / expected, color.hueDifference(from: relitReference))
+    }
+
+    /// `reference` under more or less light, scaled in linear light so its luminance gives `lightness`.
+    static func relit(_ reference: LabColor, toLightness lightness: Double) -> LabColor {
+        let scale = ColorMath.luminance(fromLightness: lightness) / max(ColorMath.luminance(fromLightness: reference.l), 1e-9)
+        let (r, g, b) = ColorMath.linearRGB(from: reference)
+        return ColorMath.lab(linearRed: r * scale, green: g * scale, blue: b * scale)
     }
 
     /// Drops regions that disagree with the most typical one (the region closest to all others), so a

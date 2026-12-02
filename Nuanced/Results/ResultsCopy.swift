@@ -16,14 +16,29 @@ nonisolated enum ResultsCopy {
         case .leftEyeWhite: "Left eye white (in photo)"
         case .rightEyeWhite: "Right eye white (in photo)"
         case .hair: "Hair"
+        case .leftUnderEye: "Under left eye (in photo)"
+        case .rightUnderEye: "Under right eye (in photo)"
+        case .aboveLip: "Above the lips"
+        case .leftMouthCorner: "Left corner of the mouth (in photo)"
+        case .rightMouthCorner: "Right corner of the mouth (in photo)"
+        case .belowLip: "Below the lips"
+        case .leftLowerCheek: "Lower left cheek (in photo)"
+        case .rightLowerCheek: "Lower right cheek (in photo)"
         }
     }
 
-    static func photoFooter(_ outlines: [MeasuredAreas.Outline]) -> String {
+    /// `nil` when nothing was measured, so there's nothing outlined to explain.
+    static func photoFooter(_ outlines: [MeasuredAreas.Outline]) -> String? {
+        guard !outlines.isEmpty else { return nil }
         let base = "Outlines show where each colour was measured."
         return outlines.contains(where: \.isExcluded)
             ? base + " Dashed areas weren't counted in your skin colour."
             : base
+    }
+
+    /// Under the retake tips; `nil` when no colour was measured, since there's nothing to be "off".
+    static func retakeFooter(_ outlines: [MeasuredAreas.Outline]) -> String? {
+        outlines.isEmpty ? nil : "These colours may be a little off until you scan again."
     }
 
     /// e.g. "Combined from your cheeks and forehead. Your chin looked different from the rest, for
@@ -42,7 +57,7 @@ nonisolated enum ResultsCopy {
 
     /// "Deeper than your lower lip", only when both lips would otherwise read as the same colour.
     static func lipNote(_ lab: LabColor, comparedWith other: LabColor, otherLip: String) -> String? {
-        switch ColourName.depth(of: lab, comparedWith: other) {
+        switch ColourName.depth(of: lab, comparedWith: other, naming: ColourName.lips) {
         case .deeper: "Deeper than your \(otherLip)"
         case .lighter: "Lighter than your \(otherLip)"
         case nil: nil
@@ -51,7 +66,7 @@ nonisolated enum ResultsCopy {
 
     static func spokenArea(_ area: SkinRegionReading) -> String {
         guard let reading = area.reading else { return "Not enough clear skin to measure" }
-        var text = "\(ColourName.describe(reading.lab)), hex \(ColourName.spokenHex(reading.hex))"
+        var text = "\(ColourName.skin(reading.lab)), hex \(ColourName.spokenHex(reading.hex))"
         if !area.isIncluded { text += ". Not counted in your skin colour" }
         return text
     }

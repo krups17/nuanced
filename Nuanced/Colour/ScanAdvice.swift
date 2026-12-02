@@ -67,15 +67,20 @@ nonisolated struct ScanAdvice: Equatable, Identifiable, Sendable {
     /// Tips about the photo itself. Missing skin, eye and lip readings are explained in their own
     /// sections instead (see `UnmeasuredReason`), so they aren't repeated here.
     static func retakeTips(for issues: [QualityIssue]) -> [ScanAdvice] {
-        let shownInPlace: Set<QualityIssue> = [.skinNotMeasurable, .eyesNotMeasurable, .lipsNotMeasurable]
-        return issues.filter { !shownInPlace.contains($0) }.map(ScanAdvice.init)
+        // FaceScan can list `colorCast` twice (grey skin and tinted eye whites); each tip is one row.
+        var seen: Set<QualityIssue> = [.skinNotMeasurable, .eyesNotMeasurable, .lipsNotMeasurable]
+        return issues.filter { seen.insert($0).inserted }.map(ScanAdvice.init)
     }
 }
 
-/// Why a feature has no reading, in plain words.
+/// Why a feature has no reading, in plain words. Each takes the scan's issues, so the reason given
+/// is one the scan actually reported.
 nonisolated enum UnmeasuredReason {
+    private static let blackAndWhite = "This photo is black and white, so no colour can be read from it."
+
     /// Photo-wide issues that also explain a missing eye reading, most specific first.
     private static let eyeCauses: [(QualityIssue, String)] = [
+        (.noColor, blackAndWhite),
         (.headTurned, "Your head is turned, which hides part of your eyes."),
         (.faceTooSmall, "Your face is small in the photo, so there wasn't enough of your eyes to read."),
         (.clippedHighlights, "Bright light washed out part of the photo."),
@@ -87,14 +92,33 @@ nonisolated enum UnmeasuredReason {
     }
 
     static func lips(issues: [QualityIssue]) -> String {
-        issues.contains(.headTurned)
-            ? "Your head is turned, which hides part of your lips."
-            : ScanAdvice(.lipsNotMeasurable).advice
+        let causes: [(QualityIssue, String)] = [
+            (.noColor, blackAndWhite),
+            (.headTurned, "Your head is turned, which hides part of your lips."),
+            (.underexposed, "The photo is too dim to read lip colour."),
+            (.clippedShadows, "Your lips are lost in shadow in this photo."),
+        ]
+        return causes.first { issues.contains($0.0) }?.1 ?? ScanAdvice(.lipsNotMeasurable).advice
     }
 
-    static var skin: String { ScanAdvice(.skinNotMeasurable).advice }
+    /// FaceScan leaves skin out when the light hides its colour (very pale skin under tinted light reads
+    /// grey), so the light is named first; only then is it about the face being covered.
+    static func skin(issues: [QualityIssue]) -> String {
+        let causes: [(QualityIssue, String)] = [
+            (.noColor, blackAndWhite),
+            (.colorCast, "The light in this photo is tinted, so your skin's colour couldn't be read. Daylight from a window gives the truest result."),
+            (.underexposed, "The photo is too dim to read your skin's colour. Find a brighter spot, ideally facing a window."),
+            (.clippedHighlights, "Bright light washed out your skin in this photo. Move out of direct sun or away from a bare bulb."),
+            (.headTurned, "Your head is turned, which hides part of your face."),
+        ]
+        return causes.first { issues.contains($0.0) }?.1 ?? ScanAdvice(.skinNotMeasurable).advice
+    }
 
     /// The engine reports no issue for missing hair: it leaves hair out whenever it can't be told
     /// apart from skin or background, rather than guessing.
-    static let hair = "Hair is measured just above the forehead. Very short hair, a head covering, or hair close in colour to the background can't be measured."
+    static func hair(issues: [QualityIssue]) -> String {
+        issues.contains(.noColor)
+            ? blackAndWhite
+            : "Hair is measured just above the forehead. Very short hair, a head covering, or hair close in colour to the background can't be measured."
+    }
 }

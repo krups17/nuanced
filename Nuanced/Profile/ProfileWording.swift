@@ -51,8 +51,18 @@ nonisolated enum ProfileWording {
         )
     }
 
+    /// The depth in words. ToneProfile calls its two lightest steps "very fair" and "fair"; those words
+    /// carry a colourism history (docs/research, "Wording: use and avoid"), so they're renamed here.
+    static func word(for level: DepthLevel) -> String {
+        switch level {
+        case .veryFair: "lightest"
+        case .fair: "very light"
+        default: level.name
+        }
+    }
+
     static func depthName(_ level: DepthLevel) -> String {
-        capitalised(level.name)
+        capitalised(word(for: level))
     }
 
     private static func capitalised(_ text: String) -> String {
@@ -68,12 +78,13 @@ nonisolated enum ProfileWording {
         return DepthConfirmation(choice: choice, level: level)
     }
 
-    static func depthAcknowledgement(_ confirmation: DepthConfirmation) -> String {
-        let name = confirmation.level.name
+    static func depthAcknowledgement(_ confirmation: DepthConfirmation, from reading: ProfileReading) -> String {
+        let name = word(for: confirmation.level)
+        let beyondScale = confirmation.level == reading.depth
         return switch confirmation.choice {
         case .asSeen: "Noted: \(name). Recommendations will start from this depth."
-        case .deeper: "Noted: \(name), a step deeper than the photo showed."
-        case .lighter: "Noted: \(name), a step lighter than the photo showed."
+        case .deeper: beyondScale ? "Noted: deeper than \(name)." : "Noted: \(name), a step deeper than the photo showed."
+        case .lighter: beyondScale ? "Noted: lighter than \(name)." : "Noted: \(name), a step lighter than the photo showed."
         }
     }
 
@@ -81,8 +92,8 @@ nonisolated enum ProfileWording {
     static func stepLabel(_ choice: DepthChoice, for reading: ProfileReading) -> String {
         switch choice {
         case .asSeen: "That's me"
-        case .deeper: reading.deeper.map { "A step deeper: \($0.name)" } ?? "Deeper than this"
-        case .lighter: reading.lighter.map { "A step lighter: \($0.name)" } ?? "Lighter than this"
+        case .deeper: reading.deeper.map { "A step deeper: \(word(for: $0))" } ?? "Deeper than this"
+        case .lighter: reading.lighter.map { "A step lighter: \(word(for: $0))" } ?? "Lighter than this"
         }
     }
 
@@ -112,10 +123,21 @@ nonisolated enum ProfileWording {
         }
     }
 
-    /// Short words for the portrait: "medium-deep · warm undertone · soft colouring".
-    static func portraitWords(_ profile: PersonalColorProfile, depth: DepthLevel) -> [String] {
-        var words = ["\(depth.name) skin"]
-        if profile.undertone.isStated {
+    /// Contrast worth pointing out on the photo: clearly high or low, and from readings the photo
+    /// supports. `nil` for medium or untrusted contrast.
+    static func notableContrast(_ profile: PersonalColorProfile) -> (isHigh: Bool, hair: Bool, eyes: Bool)? {
+        guard let contrast = profile.contrast, profile.confidence.contrast?.level != .low, contrast.level != .medium else {
+            return nil
+        }
+        return (contrast.level == .high, contrast.skinToHair != nil, contrast.skinToEyes != nil)
+    }
+
+    /// Short words for the portrait: "medium-deep · warm undertone · soft colouring". When they said the
+    /// undertone isn't theirs (`undertoneAgreed == false`), it's left out, and so is the colouring read
+    /// from the same colour signal.
+    static func portraitWords(_ profile: PersonalColorProfile, depth: DepthLevel, undertoneAgreed: Bool?) -> [String] {
+        var words = ["\(word(for: depth)) skin"]
+        if profile.undertone.isStated, undertoneAgreed != false {
             words.append("\(profile.undertone.family.name) undertone")
             if profile.oliveLean == .slight { words.append("slight olive lean") }
             words.append(colouring(profile.chroma.label).lowercased())
@@ -154,12 +176,13 @@ nonisolated enum ProfileWording {
         return nil
     }
 
-    static func failure(_ error: any Error) -> (title: String, message: String) {
+    /// Every case comes with a retake: the profile screen offers "Scan again", never an empty profile.
+    static func failure(_ error: any Error, issues: [QualityIssue]) -> (title: String, message: String) {
         switch error {
         case ToneProfileError.noColor:
             ("Use a colour photo", "This photo is black and white, so colours can't be read from it.")
         case ToneProfileError.skinNotMeasured:
-            ("Your skin couldn't be measured", UnmeasuredReason.skin)
+            ("Your skin couldn't be measured", UnmeasuredReason.skin(issues: issues))
         default:
             ("Your profile couldn't be built", "Please scan again with the same or a different photo.")
         }

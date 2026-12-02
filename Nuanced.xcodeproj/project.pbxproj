@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		7A0000000000000000000042 /* FaceScan in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000041 /* FaceScan */; };
 		7A0000000000000000000045 /* ToneProfile in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000044 /* ToneProfile */; };
+		7A0000000000000000000048 /* Recs in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000047 /* Recs */; };
+		7A0000000000000000000062 /* Palette in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000061 /* Palette */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +61,8 @@
 			files = (
 				7A0000000000000000000042 /* FaceScan in Frameworks */,
 				7A0000000000000000000045 /* ToneProfile in Frameworks */,
+				7A0000000000000000000048 /* Recs in Frameworks */,
+				7A0000000000000000000062 /* Palette in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -121,6 +125,8 @@
 			packageProductDependencies = (
 				7A0000000000000000000041 /* FaceScan */,
 				7A0000000000000000000044 /* ToneProfile */,
+				7A0000000000000000000047 /* Recs */,
+				7A0000000000000000000061 /* Palette */,
 			);
 			productName = Nuanced;
 			productReference = 7A0000000000000000000006 /* Nuanced.app */;
@@ -207,6 +213,8 @@
 			packageReferences = (
 				7A0000000000000000000040 /* XCLocalSwiftPackageReference "Packages/FaceScan" */,
 				7A0000000000000000000043 /* XCLocalSwiftPackageReference "Packages/ToneProfile" */,
+				7A0000000000000000000046 /* XCLocalSwiftPackageReference "Packages/Recs" */,
+				7A0000000000000000000060 /* XCLocalSwiftPackageReference "Packages/Palette" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7A0000000000000000000003 /* Products */;
@@ -613,6 +621,14 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ToneProfile;
 		};
+		7A0000000000000000000046 /* XCLocalSwiftPackageReference "Packages/Recs" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Recs;
+		};
+		7A0000000000000000000060 /* XCLocalSwiftPackageReference "Packages/Palette" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Palette;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -623,6 +639,14 @@
 		7A0000000000000000000044 /* ToneProfile */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ToneProfile;
+		};
+		7A0000000000000000000047 /* Recs */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Recs;
+		};
+		7A0000000000000000000061 /* Palette */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Palette;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

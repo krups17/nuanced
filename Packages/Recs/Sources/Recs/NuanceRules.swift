@@ -14,9 +14,9 @@ public enum NuanceRules {
     static let eyeAreas: Set<NuanceArea> = [.underEye]
     static let lipAreas: Set<NuanceArea> = [.lips, .aroundMouth]
 
-    public static func conflicts(for product: Product, nuances: [Nuance]) -> [NuanceConflict] {
+    public static func conflicts(for product: CatalogueProduct, nuances: [Nuance]) -> [NuanceConflict] {
         nuances.compactMap { n in
-            reason(product, n).map { NuanceConflict(nuance: n, reason: $0) }
+            reason(product.productType, product.formula, n).map { NuanceConflict(nuance: n, reason: $0) }
         }
     }
 
@@ -32,10 +32,8 @@ public enum NuanceRules {
         }
     }
 
-    private static func reason(_ p: Product, _ n: Nuance) -> String? {
-        guard n.applies(to: areas(for: p.productType)) else { return nil }
-        let f = p.formula
-        let type = p.productType
+    private static func reason(_ type: ProductType, _ f: Formula, _ n: Nuance) -> String? {
+        guard n.applies(to: areas(for: type)) else { return nil }
         let isLip = type.category == .lips
         let isComplexion = type.category == .foundationConcealer
         let place = n.area.map { " \($0.label)" } ?? ""

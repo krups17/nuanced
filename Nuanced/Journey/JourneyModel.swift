@@ -12,12 +12,15 @@ final class JourneyModel {
     let profileFailure: (title: String, message: String)?
     let reading: ProfileReading?
     var state: JourneyState
+    /// Their season and palette, once draping has finished.
+    var colourAnalysis: ColourAnalysisRecord?
     /// The latest acknowledgement, shown briefly so every answer visibly does something.
     private(set) var toast: String?
 
     @ObservationIgnored private var toastTask: Task<Void, Never>?
 
-    init(outcome: ScanOutcome) {
+    /// - Parameter saved: Their saved profile when this is a rescan, so earlier answers are shown, not lost.
+    init(outcome: ScanOutcome, continuing saved: PersonalProfile? = nil) {
         self.outcome = outcome
         do {
             let profile = try ToneProfiler().profile(outcome.result)
@@ -27,9 +30,9 @@ final class JourneyModel {
         } catch {
             profile = nil
             reading = nil
-            profileFailure = ProfileWording.failure(error)
+            profileFailure = ProfileWording.failure(error, issues: outcome.result.issues)
         }
-        state = JourneyState(observations: Observations.make(result: outcome.result, profile: profile))
+        state = JourneyState(noticed: NoticedItems.make(result: outcome.result, profile: profile), continuing: saved)
     }
 
     /// The depth to show: the confirmed one once answered, the photo's otherwise.
@@ -39,19 +42,19 @@ final class JourneyModel {
         guard let reading else { return }
         let confirmation = ProfileWording.confirm(choice, for: reading)
         state.depth = confirmation
-        show(ProfileWording.depthAcknowledgement(confirmation))
+        show(ProfileWording.depthAcknowledgement(confirmation, from: reading))
     }
 
     func setUndertone(agreed: Bool) {
-        state.undertoneAgreed = agreed
+        state.answerUndertone(agreed: agreed)
         show(agreed ? "Noted. Recommendations will use this undertone." : "Thanks. We won't use this undertone; you can tell us more next.")
     }
 
-    func answerObservation(agrees: Bool) {
+    func answerNoticed(agrees: Bool) {
         if let line = state.steps.answer(agrees: agrees) { show(line) }
     }
 
-    func skipObservations() {
+    func skipNoticed() {
         state.steps.skipRest()
     }
 

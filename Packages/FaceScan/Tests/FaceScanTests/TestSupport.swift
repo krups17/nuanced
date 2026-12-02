@@ -65,8 +65,21 @@ struct RGB: Equatable, CustomStringConvertible {
 
     /// The same surface under `factor` times the light (scaled in linear light).
     func lit(by factor: Double) -> RGB {
-        func s(_ v: UInt8) -> UInt8 {
+        filtered(red: factor, green: factor, blue: factor)
+    }
+
+    /// The surface seen through a coloured layer: each channel scaled in linear light.
+    func filtered(red: Double, green: Double, blue: Double) -> RGB {
+        func s(_ v: UInt8, _ factor: Double) -> UInt8 {
             UInt8((ColorMath.encode(min(1, ColorMath.linearize(Double(v) / 255) * factor)) * 255).rounded())
+        }
+        return RGB(s(r, red), s(g, green), s(b, blue))
+    }
+
+    /// The surface with `amount` of white light added (linear, all channels), as sheen or flare adds.
+    func adding(light amount: Double) -> RGB {
+        func s(_ v: UInt8) -> UInt8 {
+            UInt8((ColorMath.encode(min(1, ColorMath.linearize(Double(v) / 255) + amount)) * 255).rounded())
         }
         return RGB(s(r), s(g), s(b))
     }
@@ -100,6 +113,49 @@ extension SRGBBitmap {
                 + 0.0722 * ColorMath.linearTable[Int(out[i + 2])]
             let v = UInt8((ColorMath.encode(y) * 255).rounded())
             out[i] = v; out[i + 1] = v; out[i + 2] = v
+        }
+        return SRGBBitmap(width: width, height: height, bytes: out)
+    }
+
+    /// The same scene under tinted light: red and blue scaled in linear light (e.g. 0.8, 1.2 for a cool cast).
+    func lit(red: Double, blue: Double) -> SRGBBitmap {
+        var out = bytes
+        func scaled(_ v: UInt8, _ factor: Double) -> UInt8 {
+            UInt8((ColorMath.encode(min(1, ColorMath.linearTable[Int(v)] * factor)) * 255).rounded())
+        }
+        for i in stride(from: 0, to: out.count, by: 4) {
+            out[i] = scaled(out[i], red)
+            out[i + 2] = scaled(out[i + 2], blue)
+        }
+        return SRGBBitmap(width: width, height: height, bytes: out)
+    }
+
+    /// Every pixel with `amount` of white light added in linear light (lens flare, a raised black level).
+    func addingLight(_ amount: Double) -> SRGBBitmap {
+        mapped { $0.adding(light: amount) }
+    }
+
+    /// Every channel raised to `gamma` in gamma-encoded 0...1, as a contrastier (> 1) or flatter tone
+    /// curve would.
+    func withGamma(_ gamma: Double) -> SRGBBitmap {
+        let table = (0...255).map { UInt8((pow(Double($0) / 255, gamma) * 255).rounded()) }
+        var out = bytes
+        for i in stride(from: 0, to: out.count, by: 4) {
+            out[i] = table[Int(out[i])]; out[i + 1] = table[Int(out[i + 1])]; out[i + 2] = table[Int(out[i + 2])]
+        }
+        return SRGBBitmap(width: width, height: height, bytes: out)
+    }
+
+    /// The same scene with every pixel under `factor` times the light.
+    func lit(by factor: Double) -> SRGBBitmap {
+        mapped { $0.lit(by: factor) }
+    }
+
+    func mapped(_ transform: (RGB) -> RGB) -> SRGBBitmap {
+        var out = bytes
+        for i in stride(from: 0, to: out.count, by: 4) {
+            let p = transform(RGB(out[i], out[i + 1], out[i + 2]))
+            out[i] = p.r; out[i + 1] = p.g; out[i + 2] = p.b
         }
         return SRGBBitmap(width: width, height: height, bytes: out)
     }
@@ -177,6 +233,45 @@ struct SyntheticFace {
     /// Swaps Vision-style left/right labels, which the layout must undo.
     var swapLabels = false
 
+    // Pigmentation zones. Each contains its layout band with a margin and stays clear of the cheek,
+    // chin and lip patches. Viewer's left/right.
+    var leftUnderEye: RGB?
+    var rightUnderEye: RGB?
+    var aboveLip: RGB?
+    var mouthCorners: RGB?
+    var belowLip: RGB?
+    /// Beside the mouth corners, outside the corner zones (where the lower-cheek patches sit).
+    var lowerCheeks: RGB?
+    /// A bar across both under-eye zones between these heights (a frame rim).
+    var underEyeBar: (color: RGB, from: Double, to: Double)?
+    /// Every `every`th cell of both under-eye zones in this colour (lashes, in the style of `stubble`).
+    var underEyeSpeckle: (color: RGB, every: Int)?
+    /// A glasses frame's bridge across the nose between the eyes.
+    var bridgeBar: RGB?
+    /// Height of the inner lip opening at the middle of the mouth.
+    var innerLipGap = 0.04
+
+    // Light, as linear-light factors applied after painting; skipped when 1 so the bitmap is unchanged.
+    /// Light falling from `lightTop` at face y −1.0 to `lightBottom` at 1.9 ...
+    var lightTop = 1.0
+    var lightBottom = 1.0
+    /// ... and from `lightLeft` at face x −1.1 to `lightRight` at 1.1.
+    var lightLeft = 1.0
+    var lightRight = 1.0
+    /// Each cheek turns away from the light: lit from 1 at its inner edge (|x| 0.44) down to this at
+    /// its outer edge (0.76), below the under-eye zones. Real cheeks carry shading like this, and the
+    /// pigmentation checks need it to learn what a shadow looks like in the photo.
+    var cheekShading = 1.0
+    /// A neutral tint (light-grey lens) over each eye and under-eye zone.
+    var lensTint = 1.0
+    /// White light (linear) added over the cheeks below the under-eye zones and over the forehead, as
+    /// sheen. With `sheenRamp`, it rises from none on the inner 30% of each cheek to this at the
+    /// outer edge, and on the forehead from none at the sides to this in the middle.
+    var sheen = 0.0
+    var sheenRamp = false
+    /// Per-channel sensor noise (8-bit codes), seeded so every run is the same.
+    var noiseSigma = 0.0
+
     static let irisRadius = 0.093
 
     func toImage(_ x: Double, _ y: Double) -> Point2 {
@@ -203,7 +298,9 @@ struct SyntheticFace {
         func brow(_ cx: Double) -> [Point2] { [toImage(cx - 0.25, -0.25), toImage(cx, -0.33), toImage(cx + 0.25, -0.27)] }
         let top = (0...7).map { i -> Point2 in let x = -0.42 + 0.84 * Double(i) / 7; return toImage(x, Self.topLip(x)) }
         let bottom = (1...6).map { j -> Point2 in let x = 0.42 - 0.84 * Double(j) / 7; return toImage(x, Self.bottomLip(x)) }
-        let inner = [(-0.2, 0.985), (0, 0.98), (0.2, 0.985), (0.2, 1.015), (0, 1.02), (-0.2, 1.015)].map { toImage($0.0, $0.1) }
+        let g = innerLipGap / 2
+        let inner = [(-0.2, 1.005 - g), (0, 1 - g), (0.2, 1.005 - g), (0.2, 0.995 + g), (0, 1 + g), (-0.2, 0.995 + g)]
+            .map { toImage($0.0, $0.1) }
         let contour = (0...16).map { i -> Point2 in let a = Double(i) / 16 * .pi; return toImage(cos(a), 1.75 * sin(a)) }
         var lm = FaceLandmarks(
             leftPupil: toImage(-0.5, 0), rightPupil: toImage(0.5, 0),
@@ -241,6 +338,19 @@ struct SyntheticFace {
             guard stubble else { return hair }
             return (Int((f.x * 60).rounded(.down)) + Int((f.y * 60).rounded(.down))).isMultiple(of: 2) ? hair : skin
         }
+        if let bridgeBar, abs(f.x) <= 0.3, abs(f.y) <= 0.025 { return bridgeBar }
+        for side in [-0.5, 0.5] where abs(f.x - side) <= 0.26 && f.y > 0 && f.y <= 0.30 {
+            if let bar = underEyeBar, f.y >= bar.from, f.y <= bar.to { return bar.color }
+            if let speckle = underEyeSpeckle,
+               (Int((f.x * 60).rounded(.down)) + Int((f.y * 60).rounded(.down)) * 7).isMultiple(of: speckle.every) {
+                return speckle.color
+            }
+            if let c = side < 0 ? leftUnderEye : rightUnderEye { return c }
+        }
+        if let aboveLip, abs(f.x) <= 0.40, f.y >= 0.66, f.y < Self.topLip(f.x) { return aboveLip }
+        if let mouthCorners, abs(f.x) > 0.40, abs(f.x) <= 0.645, f.y >= 0.90, f.y <= 1.20 { return mouthCorners }
+        if let belowLip, abs(f.x) <= 0.40, f.y > Self.bottomLip(f.x), f.y <= 1.35 { return belowLip }
+        if let lowerCheeks, abs(f.x) > 0.645, abs(f.x) <= 0.92, f.y >= 0.80, f.y <= 1.20 { return lowerCheeks }
         if f.y >= -0.95, f.y < -0.35 { return forehead ?? skin }
         if f.y >= 0.2, f.y <= 0.85, f.x < -0.3 { return leftCheek ?? skin }
         if f.y >= 0.2, f.y <= 0.85, f.x > 0.3 { return rightCheek ?? skin }
@@ -248,11 +358,48 @@ struct SyntheticFace {
         return skin
     }
 
+    /// Linear-light factor at a face point from the light options (1 when none is set).
+    func light(at f: Point2) -> Double {
+        var factor = 1.0
+        if lightTop != 1 || lightBottom != 1 {
+            factor *= lightTop + (lightBottom - lightTop) * min(1, max(0, (f.y + 1.0) / 2.9))
+        }
+        if lightLeft != 1 || lightRight != 1 {
+            factor *= lightLeft + (lightRight - lightLeft) * min(1, max(0, (f.x + 1.1) / 2.2))
+        }
+        if cheekShading != 1, f.y >= 0.33, f.y <= 0.85, abs(f.x) > 0.3 {
+            factor *= 1 - (1 - cheekShading) * min(1, max(0, (abs(f.x) - 0.44) / 0.32))
+        }
+        if lensTint != 1, [-0.5, 0.5].contains(where: { abs(f.x - $0) <= 0.26 && f.y >= -0.12 && f.y <= 0.30 }) {
+            factor *= lensTint
+        }
+        return factor
+    }
+
+    /// Sheen (white light, linear) at a face point.
+    func sheen(at f: Point2) -> Double {
+        guard sheen > 0, isHead(f), !isHair(f) else { return 0 }
+        if f.y >= 0.33, f.y <= 0.85, abs(f.x) > 0.3 {
+            return sheenRamp ? sheen * min(1, max(0, (abs(f.x) - 0.536) / 0.224)) : sheen
+        }
+        if f.y >= -0.95, f.y < -0.35 {
+            return sheenRamp ? sheen * min(1, max(0, 1 - abs(f.x) / 0.3)) : sheen
+        }
+        return 0
+    }
+
     var bitmap: SRGBBitmap {
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        var noise = SeededNoise(seed: 17)
         for y in 0..<height {
             for x in 0..<width {
-                let c = color(at: toFace(Point2(Double(x) + 0.5, Double(y) + 0.5)))
+                let f = toFace(Point2(Double(x) + 0.5, Double(y) + 0.5))
+                var c = color(at: f)
+                let factor = light(at: f)
+                if factor != 1 { c = c.lit(by: factor) }
+                let added = sheen(at: f)
+                if added > 0 { c = c.adding(light: added) }
+                if noiseSigma > 0 { c = noise.noisy(c, sigma: noiseSigma) }
                 let i = (y * width + x) * 4
                 bytes[i] = c.r; bytes[i + 1] = c.g; bytes[i + 2] = c.b
             }

@@ -19,14 +19,15 @@ struct LibraryScanView: View {
                         .font(.system(size: badgeSize * 0.45))
                         .foregroundStyle(.tint)
                         .frame(width: badgeSize, height: badgeSize)
-                        .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(Theme.Palette.blush, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Choose a photo of your face")
-                            .font(.title.bold())
+                            .font(Theme.Typography.title)
                             .accessibilityAddTraits(.isHeader)
                         Text("A recent, clear photo works best. It's measured on this iPhone and never uploaded.")
                             .foregroundStyle(.secondary)
+                            .lineSpacing(Theme.Typography.lineSpacing)
                     }
                 }
 
@@ -53,7 +54,7 @@ struct LibraryScanView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .softCard(radius: Theme.Radius.inner)
 
                 cameraNote
             }
@@ -68,6 +69,7 @@ struct LibraryScanView: View {
             }
             .primaryButtonStyle()
         }
+        .themedScreen()
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -84,9 +86,15 @@ struct LibraryScanView: View {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(Theme.Typography.subheadlineEmphasis)
                 .padding(.leading, 40)
             }
+        case .restricted:
+            NoteRow(
+                symbol: "camera",
+                title: "The camera is restricted",
+                text: "Camera access is limited on this iPhone (for example by Screen Time), so choose a photo instead."
+            )
         case .failed:
             NoteRow(
                 symbol: "camera",

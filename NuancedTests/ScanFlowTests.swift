@@ -91,13 +91,39 @@ struct ScanFlowTests {
         #expect(ScanFailure(FaceScanError.unsupportedImage) == .unreadablePhoto)
         #expect(ScanFailure(PhotoLoader.LoadError.unreadable) == .unreadablePhoto)
         #expect(ScanFailure(CameraError.captureFailed) == .captureFailed)
-        #expect(ScanFailure(FaceScanError.visionFailed("boom")) == (ScanFailure.isSimulator ? .needsDevice : .scanFailed))
+        #expect(ScanFailure(FaceScanError.visionFailed("boom")) == .scanFailed)
+        #expect(ScanFailure(ScanFailure.needsDevice) == .needsDevice)
         #expect(ScanFailure(SomeError()) == .scanFailed)
     }
 
-    @Test(arguments: [ScanFailure.noFace, .featuresUnclear, .unreadablePhoto, .captureFailed, .scanFailed, .needsDevice])
+    /// A black-and-white photo never reaches the results: there's no colour to show.
+    @Test func blackAndWhitePhotosStopAtTheScan() throws {
+        let blackAndWhite = try Samples.result { $0["issues"] = ["noColor"] }
+        #expect(ScanFailure(result: blackAndWhite) == .blackAndWhite)
+        #expect(ScanFailure(result: try Samples.result()) == nil)
+        #expect(ScanFailure.blackAndWhite.title == "This photo is black and white")
+        #expect(ScanFailure.blackAndWhite.message.contains("full-colour photo with no filter"))
+    }
+
+    @Test(arguments: [ScanFailure.noFace, .featuresUnclear, .unreadablePhoto, .captureFailed, .scanFailed, .blackAndWhite, .needsDevice])
     func failuresHaveWords(failure: ScanFailure) {
         #expect(!failure.title.isEmpty)
         #expect(!failure.message.isEmpty)
+        #expect(!failure.message.lowercased().contains("color"))
+    }
+}
+
+struct CameraModelTests {
+    /// The shutter marks the capture at once, before the scan screen pauses the camera. With no
+    /// running session (here, the Simulator; on a phone, during a call) it fails as "The photo wasn't
+    /// taken" instead of raising, and the shutter is usable again.
+    @MainActor
+    @Test func captureWithoutARunningSessionFailsCleanly() async {
+        let camera = CameraModel()
+        let photo = camera.capture()
+        #expect(camera.isCapturing)
+        await #expect(throws: CameraError.captureFailed) { try await photo.value }
+        #expect(!camera.isCapturing)
+        #expect(ScanFailure(CameraError.captureFailed) == .captureFailed)
     }
 }

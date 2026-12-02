@@ -81,8 +81,10 @@ public struct ToneProfileInput: Codable, Sendable, Equatable {
         let colors: [(String, LabColor?)] = [
             ("skin", skin), ("upper lip", lips?.upper), ("lower lip", lips?.lower), ("iris", iris), ("hair", hair),
         ]
-        for case let (name, color?) in colors where !((0...100).contains(color.l) && color.a.isFinite && color.b.isFinite) {
-            throw ToneProfileError.invalidInput("\(name) colour must have L* in 0...100 and finite a*, b*")
+        // ±128 is CIELAB's usual working range; real surface colours stay well inside it.
+        for case let (name, color?) in colors
+        where !((0...100).contains(color.l) && (-128...128).contains(color.a) && (-128...128).contains(color.b)) {
+            throw ToneProfileError.invalidInput("\(name) colour must have L* in 0...100 and a*, b* in -128...128")
         }
         if let coverage = skinRegionCoverage, !(0...1).contains(coverage) {
             throw ToneProfileError.invalidInput("skinRegionCoverage must be in 0...1")

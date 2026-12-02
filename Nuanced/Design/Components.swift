@@ -28,7 +28,7 @@ nonisolated struct PrimaryLabel: View {
                 Text(title)
             }
         }
-        .font(.headline)
+        .font(Theme.Typography.headline)
         .foregroundStyle(Color.accentLabel)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
@@ -51,22 +51,22 @@ extension View {
             }
         } else {
             safeAreaInset(edge: .bottom) {
-                action().padding(.horizontal, 20).padding(.vertical, 12).background(.bar)
+                action().padding(.horizontal, 20).padding(.vertical, 12).background(Theme.Palette.background)
             }
         }
     }
 }
 
-/// A colour chip with a hairline edge, so pale colours still read against a white background.
+/// A colour chip with a hairline edge, so pale colours still read against the light background.
 struct Swatch: View {
     let lab: LabColor
-    var cornerRadius: CGFloat = 12
+    var cornerRadius: CGFloat = Theme.Radius.swatch
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         shape
             .fill(Color(lab: lab))
-            .overlay(shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 1))
+            .overlay(shape.strokeBorder(Theme.Palette.hairline, lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
@@ -94,23 +94,26 @@ struct SwatchRow: View {
     let reading: ColorReading
     /// A short comparison shown after the hex, e.g. "Deeper than your lower lip".
     var note: String?
+    /// `ColourName.skin` for skin and `.lips` for lips, so neither is ever called grey or black.
+    var name: (LabColor) -> String = ColourName.describe
     var swatchSize: CGFloat = 52
 
     @ScaledMetric(relativeTo: .headline) private var scale: CGFloat = 1
 
     var body: some View {
-        let name = ColourName.describe(reading.lab)
+        let name = name(reading.lab)
+        let size = min(swatchSize * scale, 96)
         AdaptiveRow {
-            Swatch(lab: reading.lab)
-                .frame(width: min(swatchSize * scale, 96), height: min(swatchSize * scale, 96))
+            Swatch(lab: reading.lab, cornerRadius: size / 2)
+                .frame(width: size, height: size)
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
-                    Text(title).font(.subheadline).foregroundStyle(.secondary)
+                    Text(title).font(Theme.Typography.subheadline).foregroundStyle(.secondary)
                 }
-                Text(name.sentenceCased).font(.headline)
+                Text(name.sentenceCased).font(Theme.Typography.headline)
                 Text(reading.hex).font(.subheadline.monospaced()).foregroundStyle(.secondary)
                 if let note {
-                    Text(note).font(.subheadline).foregroundStyle(.secondary)
+                    Text(note).font(Theme.Typography.subheadline).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,14 +135,14 @@ struct UnmeasuredRow: View {
 
     var body: some View {
         AdaptiveRow {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            Circle()
                 .strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                .overlay(Image(systemName: "questionmark").font(.headline).foregroundStyle(.secondary))
+                .overlay(Image(systemName: "questionmark").font(Theme.Typography.headline).foregroundStyle(.secondary))
                 .frame(width: min(swatchSize * scale, 96), height: min(swatchSize * scale, 96))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Couldn't measure").font(.headline)
-                Text(reason).font(.subheadline).foregroundStyle(.secondary)
+                Text("Couldn't measure").font(Theme.Typography.headline)
+                Text(reason).font(Theme.Typography.subheadline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -163,13 +166,16 @@ struct NoteRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: symbol)
                 .symbolRenderingMode(.monochrome)
-                .font(.headline)
+                .font(Theme.Typography.headline)
                 .foregroundStyle(.tint)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(text).font(.subheadline).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(Theme.Typography.headline)
+                Text(text)
+                    .font(Theme.Typography.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(Theme.Typography.lineSpacing)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

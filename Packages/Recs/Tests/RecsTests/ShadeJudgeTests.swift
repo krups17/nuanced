@@ -7,8 +7,8 @@ import Testing
     let judge = ShadeJudge()
 
     func findings(_ shade: LabColor, _ type: ProductType, on skin: LabColor, depth: Depth = .extraDeep,
-                  undertone: Double = 0.2) -> Set<ShadeFinding> {
-        judge.judge(shade: shade, type: type, for: request(depth: depth, skin: skin, undertone: undertone))?.findings ?? []
+                  undertone: UndertoneFamily? = .neutral) -> Set<ShadeFinding> {
+        judge.judge(shade: shade, type: type, for: profile(depth: depth, skin: skin, undertone: undertone))?.findings ?? []
     }
 
     // MARK: Foundation
@@ -16,7 +16,7 @@ import Testing
     @Test func tooOrangeDeepFoundationRunsWarm() throws {
         // The classic: a deep shade made brassy, much more saturated orange than the skin.
         let shade = try #require(LabColor(hex: LabColor(l: 39, a: 18, b: 32).hex))
-        let j = try #require(judge.judge(shade: shade, type: .foundation, for: request()))
+        let j = try #require(judge.judge(shade: shade, type: .foundation, for: profile()))
         #expect(j.findings == [.runsWarm])
         #expect(j.notes.first?.contains("more orange or red than your skin") == true)
         #expect(j.notes.first?.contains(shade.hex) == true, "colours are always given with the hex")
@@ -50,22 +50,22 @@ import Testing
     @Test func muchPinkerFoundationRunsCoolEvenWhenMoreSaturated() throws {
         // Light skin with a pink foundation: more saturated, but the hue says pink, not orange.
         let skin = LabColor(l: 72, a: 11, b: 16)
-        let j = try #require(judge.judge(shade: lch(70, 26, 20), type: .foundation, for: request(depth: .light, skin: skin)))
+        let j = try #require(judge.judge(shade: lch(70, 26, 20), type: .foundation, for: profile(depth: .light, skin: skin)))
         #expect(j.findings == [.runsCool])
         #expect(j.evaluated.isSuperset(of: [.runsWarm, .runsCool]))
     }
 
     @Test func hueIsComparedForMutedDeepSkinToo() throws {
-        // C*ab 6 at L* 28: the old absolute gate (C* ≥ 8) switched hue off here; saturation keeps it on.
+        // C*ab 6 at L* 28: an absolute gate (C* ≥ 8) would switch hue off here; saturation keeps it on.
         let mutedDeep = lch(28, 6, 55)
-        let j = try #require(judge.judge(shade: lch(28, 6, 20), type: .foundation, for: request(depth: .ultraDeep, skin: mutedDeep)))
+        let j = try #require(judge.judge(shade: lch(28, 6, 20), type: .foundation, for: profile(depth: .ultraDeep, skin: mutedDeep)))
         #expect(j.metrics.hue != nil)
         #expect(j.evaluated.contains(.runsCool))
         #expect(j.findings.contains(.runsCool))
     }
 
     @Test func aGreyShadeLeavesWarmAndCoolUndecided() throws {
-        let j = try #require(judge.judge(shade: lch(38, 2, 60), type: .foundation, for: request()))
+        let j = try #require(judge.judge(shade: lch(38, 2, 60), type: .foundation, for: profile()))
         #expect(j.metrics.hue == nil)
         #expect(!j.evaluated.contains(.runsWarm) && !j.evaluated.contains(.runsCool))
         #expect(j.evaluated.isSuperset(of: [.tooLight, .tooDark, .ashyRisk]))
@@ -76,11 +76,42 @@ import Testing
         #expect(findings(lch(73, Skin.light.chroma + 12, 62), .foundation, on: Skin.light, depth: .light) == [.runsWarm])
     }
 
+    @Test func oliveSkinIsComparedWithItsOwnHue() {
+        // A typical warm-brown shade at the same depth reads pinker than olive skin; an olive shade matches.
+        let skin = Skin.deepOlive
+        #expect(findings(lch(50, 17, 72), .foundation, on: skin, depth: .deep, undertone: .olive).isEmpty)
+        #expect(findings(lch(50, 20, 55), .foundation, on: skin, depth: .deep, undertone: .olive) == [.runsCool])
+    }
+
+    @Test func withAnUnclearUndertoneOnlyDepthIsChecked() throws {
+        // A brassy shade at the right depth: with the photo's colour unreliable, nothing is said about colour.
+        let brassy = lch(Skin.deepWarm.l, 40, 60)
+        let j = try #require(judge.judge(shade: brassy, type: .foundation, for: profile(depth: .deep, skin: Skin.deepWarm, undertone: nil)))
+        #expect(j.findings.isEmpty)
+        #expect(j.evaluated == [.tooLight, .tooDark])
+        #expect(j.metrics.hue == nil)
+        let deeper = lch(Skin.deepWarm.l - 8, 20, 58)
+        #expect(judge.judge(shade: deeper, type: .foundation, for: profile(depth: .deep, skin: Skin.deepWarm, undertone: nil))?.findings == [.tooDark])
+    }
+
+    @Test func anUnconfirmedDepthAlsoAcceptsShadesAStepAway() {
+        let skin = Skin.deepWarm
+        let lighter = lch(skin.l + 6, skin.chroma, skin.hueDegrees)
+        let muchLighter = lch(skin.l + 9, skin.chroma, skin.hueDegrees)
+        let confirmed = profile(depth: .deep, skin: skin, confirmed: true)
+        let estimate = profile(depth: .deep, skin: skin, confirmed: false)
+        #expect(judge.judge(shade: lighter, type: .foundation, for: confirmed)?.findings == [.tooLight])
+        #expect(judge.judge(shade: lighter, type: .foundation, for: estimate)?.findings == [])
+        #expect(judge.judge(shade: muchLighter, type: .foundation, for: estimate)?.findings == [.tooLight])
+        // Concealer keeps its extra room on top.
+        #expect(judge.judge(shade: lch(skin.l + 11, skin.chroma, skin.hueDegrees), type: .concealer, for: estimate)?.findings == [])
+    }
+
     // MARK: Blush and bronzer
 
     @Test func palePinkBlushOnDeepSkinIsAshy() throws {
         let palePink = try #require(LabColor(hex: "#F4C2C9"))
-        let j = try #require(judge.judge(shade: palePink, type: .blush, for: request()))
+        let j = try #require(judge.judge(shade: palePink, type: .blush, for: profile()))
         #expect(j.findings.contains(.ashyRisk))
         #expect(j.notes.contains { $0.contains("chalky or ashy") })
     }
@@ -101,19 +132,22 @@ import Testing
         #expect(findings(lch(36, 26, 50), .blush, on: Skin.extraDeep).contains(.mayNotShow))
     }
 
-    @Test func blushLeansAgainstAClearUndertoneOnly() {
+    @Test func blushLeansAgainstACoolOrWarmUndertoneOnly() {
         let coral = lch(60, 45, 55)
-        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: -0.7) == [.runsWarm])
-        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: -0.2).isEmpty)
+        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: .cool) == [.runsWarm])
+        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: .neutralCool) == [.runsWarm])
+        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: .neutral).isEmpty)
+        #expect(findings(coral, .blush, on: Skin.medium, depth: .medium, undertone: .olive).isEmpty)
         let bluePink = lch(55, 45, 340)
-        #expect(findings(bluePink, .blush, on: Skin.medium, depth: .medium, undertone: 0.7) == [.runsCool])
+        #expect(findings(bluePink, .blush, on: Skin.medium, depth: .medium, undertone: .warm) == [.runsCool])
+        #expect(findings(bluePink, .blush, on: Skin.medium, depth: .medium, undertone: .olive).isEmpty)
     }
 
     @Test func mutedBrownNudeIsNotCalledCoral() {
         // Same hue angle as coral, but a muted brown: no warm lean, even against a cool undertone.
         let brownNude = lch(45, 18, 55)
-        let r = request(depth: .medium, skin: Skin.medium, undertone: -0.8, category: .lips)
-        #expect(judge.judge(shade: brownNude, type: .lipstick, coverage: .full, for: r)?.findings.contains(.runsWarm) == false)
+        let p = profile(depth: .medium, skin: Skin.medium, undertone: .cool)
+        #expect(judge.judge(shade: brownNude, type: .lipstick, coverage: .full, for: p)?.findings.contains(.runsWarm) == false)
     }
 
     @Test func bronzerMustBeDeeperAndNotOrange() {
@@ -128,7 +162,7 @@ import Testing
 
     @Test func peachCorrectorOnDeepSkinIsFlaggedWithTheDepthGuide() throws {
         let peach = lch(82, 28, 62)
-        let j = try #require(judge.judge(shade: peach, type: .colorCorrector, for: request()))
+        let j = try #require(judge.judge(shade: peach, type: .colorCorrector, for: profile()))
         #expect(j.findings.contains(.ashyRisk))
         #expect(j.findings.contains(.correctorColourOff))
         #expect(j.notes.contains { $0.contains("For extra deep skin, red-orange to red") && $0.contains("rough guide") })
@@ -173,9 +207,8 @@ import Testing
 
     let upperLip = LabColor(l: 31, a: 12, b: 10.5)
     let lowerLip = LabColor(l: 43.5, a: 22, b: 11)
-    var twoTone: RecRequest {
-        request(category: .lips, upperLip: upperLip, lowerLip: lowerLip,
-                nuances: [Nuance(kind: .twoToneLips, area: .lips, source: .scan)])
+    var twoTone: MatchProfile {
+        profile(upperLip: upperLip, lowerLip: lowerLip, nuances: [Nuance(kind: .twoToneLips, area: .lips, source: .scan)])
     }
 
     @Test func sheerPaleGlossOnTwoToneLipsStaysTwoToneAndShowsAsOwnColour() throws {
@@ -198,10 +231,9 @@ import Testing
 
     @Test func whicheverLipComesOutDeeperIsTheOneNamed() throws {
         // Here the lower lip is the deeper one.
-        let r = request(category: .lips, upperLip: lowerLip, lowerLip: upperLip,
-                        nuances: [Nuance(kind: .twoToneLips, area: .lips, source: .user)])
+        let p = profile(upperLip: lowerLip, lowerLip: upperLip, nuances: [Nuance(kind: .twoToneLips, area: .lips, source: .user)])
         let nude = try #require(LabColor(hex: "#D9A38F"))
-        let j = try #require(judge.judge(shade: nude, type: .lipGloss, coverage: .sheer, for: r))
+        let j = try #require(judge.judge(shade: nude, type: .lipGloss, coverage: .sheer, for: p))
         #expect(j.notes.contains { $0.contains("Your lower lip will still look deeper than your upper lip") })
         #expect(!j.notes.contains { $0.contains("Your upper lip will still look deeper") })
     }
@@ -215,18 +247,19 @@ import Testing
     }
 
     @Test func withoutLipReadingsOrAnUndertoneThoseFlagsAreLeftUndecided() throws {
-        let noLips = request(undertone: nil, category: .lips)
+        let noLips = profile(undertone: nil)
         let j = try #require(judge.judge(shade: lch(60, 30, 20), type: .lipGloss, coverage: .sheer, for: noLips))
         #expect(!j.evaluated.contains(.sheerOnDeepLips))
         #expect(!j.evaluated.contains(.runsWarm) && !j.evaluated.contains(.runsCool))
-        #expect(j.evaluated.contains(.ashyRisk))
+        #expect(!j.evaluated.contains(.ashyRisk), "the photo's colour can't be trusted either")
+        #expect(j.findings.isEmpty)
     }
 
     @Test func skinIsNamedAsSkinInEveryNote() throws {
         // A muted deep reading the general namer calls "charcoal".
         let mutedDeep = LabColor(l: 30, a: 4, b: 4)
         #expect(ColorNamer.name(for: mutedDeep).hasSuffix("charcoal"))
-        let j = try #require(judge.judge(shade: lch(45, 12, 50), type: .foundation, for: request(depth: .ultraDeep, skin: mutedDeep)))
+        let j = try #require(judge.judge(shade: lch(45, 12, 50), type: .foundation, for: profile(depth: .ultraDeep, skin: mutedDeep)))
         #expect(!j.notes.isEmpty)
         for note in j.notes {
             #expect(note.contains("your skin (deep brown"), "\(note)")
@@ -237,8 +270,8 @@ import Testing
     @Test func sheerColourCloseToTheLipIsNotFlagged() {
         // A sheer pink over a similar pink lip looks like its swatch.
         let lip = LabColor(l: 58, a: 25, b: 10)
-        let r = request(depth: .light, skin: Skin.light, category: .lips, upperLip: lip, lowerLip: lip)
-        let j = judge.judge(shade: LabColor(l: 60, a: 28, b: 8), type: .lipTint, coverage: .sheer, for: r)
+        let p = profile(depth: .light, skin: Skin.light, upperLip: lip, lowerLip: lip)
+        let j = judge.judge(shade: LabColor(l: 60, a: 28, b: 8), type: .lipTint, coverage: .sheer, for: p)
         #expect(j?.findings.contains(.sheerOnDeepLips) == false)
         #expect(j?.lips?.twoToneStillVisible == nil, "no two-tone nuance, so nothing to say about it")
     }
@@ -251,8 +284,12 @@ import Testing
     }
 
     @Test func noHexOrNoColourJudgementGivesNil() {
-        #expect(judge.judge(product(.foundation), for: request()) == nil)
-        #expect(judge.judge(product(.mascara, hex: "#111111"), for: request()) == nil)
-        #expect(judge.judge(product(.foundation, hex: "not-a-hex"), for: request()) == nil)
+        let p = profile()
+        let noHex = product(.foundation)
+        #expect(judge.judge(noHex.shades[0], of: noHex, for: p) == nil)
+        let mascara = product(.mascara, hex: "#111111")
+        #expect(judge.judge(mascara.shades[0], of: mascara, for: p) == nil)
+        let badHex = product(.foundation, hex: "not-a-hex")
+        #expect(judge.judge(badHex.shades[0], of: badHex, for: p) == nil)
     }
 }

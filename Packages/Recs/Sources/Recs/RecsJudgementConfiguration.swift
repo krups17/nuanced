@@ -1,4 +1,4 @@
-/// Every threshold the on-device judgement uses.
+/// Every threshold the on-device matching uses.
 ///
 /// All values are **provisional**: chosen from colour-science reasoning and a few worked examples, not
 /// validated against real shades on real skin. Every rule compares a shade with *this person's* skin or
@@ -10,6 +10,9 @@ public struct RecsJudgementConfiguration: Sendable, Equatable {
     public var complexionLightnessTolerance: Double = 4
     /// Provisional. A concealer may be up to this much lighter (L*) than the skin before it reads too light.
     public var concealerMaxLighter: Double = 8
+    /// Provisional. While the person hasn't confirmed their depth, shades this many L* further either way
+    /// still count as near (the photo's depth can be a step off).
+    public var unconfirmedDepthExtraTolerance: Double = 4
     /// Provisional. A shade more saturated than the skin by more than this (C*ab), at a similar or redder
     /// hue, runs warm: brassy orange or red.
     public var warmChromaExcess: Double = 6
@@ -45,8 +48,6 @@ public struct RecsJudgementConfiguration: Sendable, Equatable {
 
     // MARK: Undertone leaning (blush, lips)
 
-    /// Provisional. |undertoneScore| at or above this counts as a clear warm or cool undertone.
-    public var undertoneStrength: Double = 0.5
     /// Provisional. Only shades at least this saturated (C*ab) lean coral or blue-pink; a muted brown nude
     /// shares coral's hue angle without looking coral.
     public var undertoneLeanMinChroma: Double = 25
@@ -71,6 +72,8 @@ public struct RecsJudgementConfiguration: Sendable, Equatable {
     public var sheerShiftDeltaE: Double = 12
     /// Provisional. Upper and lower lip results further apart than this still look two-tone.
     public var twoToneVisibleDeltaE: Double = 6
+    /// Provisional. A lip shade within this ΔE*ab of the person's own lip colour counts as their nude.
+    public var nudeMatchDeltaE: Double = 12
 
     // MARK: Colour correctors
 

@@ -100,11 +100,23 @@ struct ScanMappingTests {
         #expect(decoded == p)
     }
 
+    @Test func profilesSavedWithTheEarlierUndertoneKeysStillLoad() throws {
+        let p = try profiler.profile(ToneProfileInput(skin: LabColor(l: 60, a: 14, b: 20), lightingChecked: true))
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(p)) as? [String: Any])
+        var undertone = try #require(json["undertone"] as? [String: Any])
+        #expect(undertone["hueScore"] != nil && undertone["score"] == nil)
+        undertone["score"] = undertone.removeValue(forKey: "hueScore")
+        undertone["label"] = undertone.removeValue(forKey: "hueLabel")
+        json["undertone"] = undertone
+        let decoded = try JSONDecoder().decode(PersonalColorProfile.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded == p)
+    }
+
     @Test func summaryReadsLikeThis() throws {
         // At L* 49, red down more than yellow: a slightly yellower hue, less red than typical, soft colouring.
         let skin = scaled(try profiler.configuration.typicalSkin(atLightness: 49), a: 0.7, b: 0.8)
         let p = try profiler.profile(ToneProfileInput(skin: skin, hair: LabColor(l: 10, a: 1, b: 2), lightingChecked: true))
-        #expect(p.undertone.label == .neutralWarm && p.undertone.family == .olive)
+        #expect(p.undertone.hueLabel == .neutralWarm && p.undertone.family == .olive)
         #expect(p.summary == "Deep skin with an olive undertone; soft, muted colouring; high contrast with your hair. "
             + "The depth and undertone are estimates from this photo; please confirm them.")
     }

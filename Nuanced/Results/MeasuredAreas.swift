@@ -28,14 +28,17 @@ nonisolated enum MeasuredAreas {
             case .rightIris: shown = result.eyes?.right != nil
             case .hair: shown = result.hair != nil
             case .leftEyeWhite, .rightEyeWhite: shown = false
+            case .leftUnderEye, .rightUnderEye, .aboveLip, .leftMouthCorner, .rightMouthCorner, .belowLip,
+                 .leftLowerCheek, .rightLowerCheek: shown = false
             }
             return shown && !region.outline.isEmpty ? Outline(region: region, isExcluded: excluded) : nil
         }
     }
 
     /// What VoiceOver says for the photo, e.g. "Your photo, with the measured areas outlined:
-    /// cheeks, forehead, chin, lips and eyes."
-    static func spokenSummary(_ outlines: [Outline]) -> String {
+    /// cheeks, forehead, chin, lips and eyes." Just "Your photo." once the outlines are hidden.
+    static func spokenSummary(_ outlines: [Outline], showingOutlines: Bool = true) -> String {
+        guard showingOutlines else { return "Your photo." }
         let kinds = outlines.map(\.region.kind)
         func count(_ matching: Set<RegionKind>) -> Int { kinds.filter(matching.contains).count }
         var parts: [String] = []

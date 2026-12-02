@@ -124,6 +124,13 @@ struct MeasuredAreasTests {
         #expect(MeasuredAreas.spokenSummary(fair).hasSuffix("lips, eyes and hair."))
         #expect(MeasuredAreas.spokenSummary([]) == "Your photo.")
     }
+
+    /// After "Hide outlines", VoiceOver mustn't still say the areas are outlined.
+    @Test func spokenSummaryFollowsTheOutlineToggle() throws {
+        let outlines = MeasuredAreas.outlines(for: try Samples.result("portrait-1"))
+        #expect(MeasuredAreas.spokenSummary(outlines, showingOutlines: false) == "Your photo.")
+        #expect(MeasuredAreas.spokenSummary(outlines, showingOutlines: true).contains("outlined"))
+    }
 }
 
 struct ResultsCopyTests {
@@ -157,6 +164,22 @@ struct ResultsCopyTests {
         let chinLeftOut = ResultsCopy.photoFooter(MeasuredAreas.outlines(for: try Samples.result("portrait-1")))
         #expect(allUsed == "Outlines show where each colour was measured.")
         #expect(chinLeftOut == "Outlines show where each colour was measured. Dashed areas weren't counted in your skin colour.")
+    }
+
+    /// With nothing measured there's nothing outlined to explain and no colour to be "a little off".
+    @Test func footersOnlyWhenSomethingWasMeasured() throws {
+        let nothing = try Samples.result { json in
+            json["skin"] = nil
+            json["lips"] = nil
+            json["eyes"] = nil
+            json["hair"] = nil
+        }
+        let outlines = MeasuredAreas.outlines(for: nothing)
+        #expect(outlines.isEmpty)
+        #expect(ResultsCopy.photoFooter(outlines) == nil)
+        #expect(ResultsCopy.retakeFooter(outlines) == nil)
+        let measured = MeasuredAreas.outlines(for: try Samples.result())
+        #expect(ResultsCopy.retakeFooter(measured) != nil)
     }
 
     @Test func naturalList() {

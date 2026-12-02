@@ -17,10 +17,14 @@ public struct FaceScanResult: Codable, Sendable, Equatable {
     public var issues: [QualityIssue]
     /// Where each reading was sampled.
     public var regions: [ScanRegion]
+    /// Under-eyes and the skin around the mouth against the cheeks. `nil` when there was no skin
+    /// reading, and in results stored before it existed.
+    public var pigmentation: PigmentationReading?
 
     public init(
         imageWidth: Int, imageHeight: Int, face: FaceGeometry, skin: SkinReading?, lips: LipReading?,
-        eyes: EyeReading?, hair: HairReading?, eyeWhite: ColorReading?, issues: [QualityIssue], regions: [ScanRegion]
+        eyes: EyeReading?, hair: HairReading?, eyeWhite: ColorReading?, issues: [QualityIssue], regions: [ScanRegion],
+        pigmentation: PigmentationReading? = nil
     ) {
         self.imageWidth = imageWidth
         self.imageHeight = imageHeight
@@ -32,6 +36,7 @@ public struct FaceScanResult: Codable, Sendable, Equatable {
         self.eyeWhite = eyeWhite
         self.issues = issues
         self.regions = regions
+        self.pigmentation = pigmentation
     }
 }
 
@@ -171,6 +176,12 @@ public enum RegionKind: String, Codable, Sendable, CaseIterable {
     case leftIris, rightIris
     case leftEyeWhite, rightEyeWhite
     case hair
+    /// Pigmentation sites (see `PigmentationReading`).
+    case leftUnderEye, rightUnderEye
+    case aboveLip, leftMouthCorner, rightMouthCorner, belowLip
+    /// The lower cheek beside each mouth corner, outside the smile fold: a check that the skin around
+    /// the mouth is deeper than the skin next to it, not just the whole lower face.
+    case leftLowerCheek, rightLowerCheek
 }
 
 /// A sampled area as polygons in upright image pixels (top-left origin): inside `outline`, outside

@@ -1,12 +1,12 @@
 import AVFoundation
-import PhotosUI
 import SwiftUI
 
 /// The live front camera with a face oval, plain-language guidance and a shutter.
 struct CameraScanView: View {
     let camera: CameraModel
     let failure: ScanFailure?
-    @Binding var pickerItem: PhotosPickerItem?
+    /// Opens the photo picker, which the scan screen owns so it can pause the camera meanwhile.
+    let onChoosePhoto: () -> Void
     let onCapture: () -> Void
 
     var body: some View {
@@ -15,7 +15,7 @@ struct CameraScanView: View {
             // find the oval within each frame.
             GeometryReader { geometry in
                 ZStack {
-                    CameraPreview(session: camera.session.captureSession)
+                    CameraPreview(session: camera.session.captureSession, isLive: camera.status == .live)
                     OvalScrim(oval: GuideGeometry.oval(in: geometry.size), isReady: camera.guidance.isReady)
                 }
                 .onAppear { camera.viewSize = geometry.size }
@@ -30,10 +30,10 @@ struct CameraScanView: View {
                 if let failure {
                     FailureCallout(failure: failure)
                 }
-                ShutterButton(isBusy: camera.isCapturing, action: onCapture)
-                PhotosPicker(selection: $pickerItem, matching: .images) {
+                ShutterButton(isBusy: camera.isCapturing || camera.isInterrupted, action: onCapture)
+                Button(action: onChoosePhoto) {
                     Text("Choose a photo instead")
-                        .font(.subheadline.weight(.semibold))
+                        .font(Theme.Typography.subheadlineEmphasis)
                         .padding(.vertical, 8)
                 }
                 .tint(.white)
@@ -53,7 +53,7 @@ private struct GuidanceBadge: View {
 
     var body: some View {
         Label(guidance.text, systemImage: guidance.symbol)
-            .font(.headline)
+            .font(Theme.Typography.headline)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
@@ -113,6 +113,8 @@ private struct ShutterPressStyle: ButtonStyle {
 
 private struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    /// Changes when the camera starts, so the rotation is applied once the connection exists.
+    let isLive: Bool
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
@@ -121,7 +123,9 @@ private struct CameraPreview: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ uiView: PreviewView, context: Context) {}
+    func updateUIView(_ uiView: PreviewView, context: Context) {
+        uiView.applyPortraitRotation()
+    }
 
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
@@ -131,6 +135,12 @@ private struct CameraPreview: UIViewRepresentable {
 
         override func layoutSubviews() {
             super.layoutSubviews()
+            applyPortraitRotation()
+        }
+
+        // The layer's connection only exists after the session has its camera input, which is
+        // later than the first layout, so this is called again when the camera goes live.
+        func applyPortraitRotation() {
             if let connection = previewLayer.connection, connection.isVideoRotationAngleSupported(90) {
                 connection.videoRotationAngle = 90
             }

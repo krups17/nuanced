@@ -363,6 +363,56 @@ import Testing
         #expect(result.issues.contains(.noColor) && result.issues.contains(.skinNotMeasurable), "skin \(skin): \(result.issues)")
     }
 
+    /// Very pale skin under a cool light (linear red ×0.8, blue ×1.2) comes out almost grey, but the
+    /// lips keep their colour: the photo isn't black and white, the light is tinted.
+    @Test(arguments: [
+        (RGB(hex: "#F2D6C9"), nil as RGB?),
+        (RGB(hex: LabColor(l: 75, a: 7, b: 10).hex), nil),
+        (RGB(hex: LabColor(l: 75, a: 7, b: 10).hex), RGB(hex: LabColor(l: 62, a: 7, b: 8).hex)),
+    ])
+    func paleSkinUnderACoolCastIsALightingProblem(skin: RGB, lips: RGB?) throws {
+        var face = SyntheticFace()
+        face.skin = skin
+        if let lips { face.upperLip = lips; face.lowerLip = lips }
+        let bitmap = face.bitmap.lit(red: 0.8, blue: 1.2)
+        let castSkin = bitmap.pixel(Int(face.toImage(-0.6, 0.5).x), Int(face.toImage(-0.6, 0.5).y)).lab
+        #expect(RobustStatistics.saturation(castSkin) < FaceScanConfiguration().minSkinSaturation,
+                "the cast must push this skin under the floor for the test to mean anything")
+        let result = try FaceScanner().measure(
+            bitmap: bitmap, face: face.detected(), personMask: face.personMask, hairMask: nil, skinMask: nil
+        )
+        #expect(!result.issues.contains(.noColor), "\(result.issues)")
+        #expect(result.issues.contains(.colorCast) && result.issues.contains(.skinNotMeasurable), "\(result.issues)")
+        #expect(result.skin == nil)
+        #expect(result.eyes != nil && result.eyeWhite != nil)
+    }
+
+    @Test func blackAndWhitePhotoWithAnEmptySkinMaskStillReportsNoColor() throws {
+        let face = SyntheticFace()
+        let result = try FaceScanner().measure(
+            bitmap: face.bitmap.greyscale, face: face.detected(), personMask: nil,
+            hairMask: face.mask(face.isHair), skinMask: face.mask { _ in false }
+        )
+        #expect(result.issues.contains(.noColor), "\(result.issues)")
+        #expect(result.hair == nil && result.eyes == nil && result.eyeWhite == nil && result.lips == nil)
+    }
+
+    @Test(arguments: [
+        // skin, lips, expected
+        (LabColor(l: 60, a: 0, b: 0) as LabColor?, [LabColor(l: 50, a: 0, b: 0)], FaceScanner.ColorEvidence.absent),
+        (LabColor(l: 80, a: 1, b: 1), [LabColor(l: 60, a: 20, b: 10)], .greySkinUnderTintedLight),
+        (LabColor(l: 60, a: 15, b: 18), [LabColor(l: 50, a: 0, b: 0)], .present),
+        (nil, [LabColor(l: 50, a: 0, b: 0)], .absent),
+        (nil, [LabColor(l: 50, a: 20, b: 10)], .present),
+        (LabColor(l: 60, a: 0, b: 0), [], .absent),
+        (LabColor(l: 60, a: 15, b: 18), [], .present),
+        (nil, [], .present),
+        (LabColor(l: 60, a: 0, b: 0), [LabColor(l: 50, a: 0, b: 0), LabColor(l: 55, a: 18, b: 8)], .greySkinUnderTintedLight),
+    ])
+    func colorEvidenceDecisions(skin: LabColor?, lips: [LabColor], expected: FaceScanner.ColorEvidence) {
+        #expect(FaceScanner.colorEvidence(skin: skin, lips: lips, configuration: .init()) == expected)
+    }
+
     @Test(arguments: [LabColor(l: 18, a: 4, b: 5), LabColor(l: 12, a: 2.5, b: 2.5)])
     func lowChromaVeryDeepSkinIsStillMeasured(skin: LabColor) throws {
         var face = SyntheticFace()

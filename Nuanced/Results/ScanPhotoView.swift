@@ -21,31 +21,37 @@ struct ScanPhotoView: View {
         ).integral
         let cropped = outcome.image.cropping(to: imageCrop) ?? outcome.image
 
-        Image(cropped, scale: 1, label: Text(MeasuredAreas.spokenSummary(outlines)))
+        let outlined = showsOutlines && !outlines.isEmpty
+        Image(cropped, scale: 1, label: Text(MeasuredAreas.spokenSummary(outlines, showingOutlines: showsOutlines)))
             .resizable()
             .aspectRatio(crop.width / crop.height, contentMode: .fit)
             .overlay {
-                if showsOutlines {
+                if outlined {
                     OutlineLayer(outlines: outlines, crop: crop)
                         .transition(.opacity)
                 }
             }
             .overlay(alignment: .topTrailing) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { showsOutlines.toggle() }
-                } label: {
-                    Text(showsOutlines ? "Hide outlines" : "Show outlines")
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(.regularMaterial, in: Capsule())
-                }
-                .buttonStyle(.borderless)
-                .tint(.primary)
-                // Capped so it can't grow over the outlines it controls; VoiceOver still reads it.
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .padding(12)
+                if !outlines.isEmpty { outlineToggle }
             }
+    }
+
+    private var outlineToggle: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { showsOutlines.toggle() }
+        } label: {
+            Text(showsOutlines ? "Hide outlines" : "Show outlines")
+                .font(Theme.Typography.footnoteEmphasis)
+                .foregroundStyle(Theme.Palette.ink)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(.regularMaterial, in: Capsule())
+        }
+        .buttonStyle(.borderless)
+        .tint(.primary)
+        // Capped so it can't grow over the outlines it controls; VoiceOver still reads it.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(12)
     }
 }
 

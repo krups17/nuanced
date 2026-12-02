@@ -1,0 +1,129 @@
+[
+  {
+    "id": "sample-beauty/velvet-cream-lipstick",
+    "brand": "Sample Beauty",
+    "product_name": "Velvet Cream Lipstick",
+    "category": "lips",
+    "product_type": "lipstick",
+    "formula": {
+      "finish": "satin",
+      "texture": "creamy, glides on without dragging",
+      "coverage": "full",
+      "hydration": "hydrating",
+      "consistency": "medium",
+      "settlesIntoLines": "no",
+      "emphasisesTexture": "no"
+    },
+    "wear": {
+      "notes": null,
+      "transfer": "medium",
+      "wearTime": "about 4 hours",
+      "oxidation": "none"
+    },
+    "deep_skin": {
+      "summary": "Reviewers with deep skin say the deeper shades show true to the swatch.",
+      "evidence": "wearerReports"
+    },
+    "range_info": {
+      "notes": null,
+      "shadeCount": 24,
+      "deepShadeCount": 7,
+      "deepShadesShareUndertone": "no"
+    },
+    "offers": {
+      "CA": {
+        "price": 16.99,
+        "buyLinks": [
+          {
+            "url": "https://www.shoppersdrugmart.ca/sample-velvet-cream-lipstick",
+            "store": "Shoppers Drug Mart"
+          }
+        ],
+        "currency": "CAD"
+      }
+    },
+    "markets": [
+      "CA"
+    ],
+    "nuance_notes": [
+      {
+        "kind": "twoToneLips",
+        "note": "Full coverage evens out both lips in one or two layers.",
+        "handling": "suited",
+        "sourceUrls": [
+          "https://www.example.org/reviews/velvet-cream-lipstick"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.example.com/sample-beauty/velvet-cream-lipstick",
+        "title": "Title of https://www.example.com/sample-beauty/velvet-cream-lipstick",
+        "supports": [
+          "shade",
+          "formula",
+          "range"
+        ]
+      },
+      {
+        "url": "https://www.shoppersdrugmart.ca/sample-velvet-cream-lipstick",
+        "title": "Title of https://www.shoppersdrugmart.ca/sample-velvet-cream-lipstick",
+        "supports": [
+          "price",
+          "wear"
+        ]
+      },
+      {
+        "url": "https://www.example.org/reviews/velvet-cream-lipstick",
+        "title": "Title of https://www.example.org/reviews/velvet-cream-lipstick",
+        "supports": [
+          "deepSkin"
+        ]
+      }
+    ],
+    "cells": [
+      "lips-twotone:CA"
+    ],
+    "first_seen_at": "2026-12-01T10:00:00+00:00",
+    "last_verified_at": "2026-12-02T10:00:00+00:00",
+    "stale": false,
+    "shades": [
+      {
+        "id": "sample-beauty/velvet-cream-lipstick/cocoa-rose",
+        "cells": [
+          "lips-twotone:CA"
+        ],
+        "flags": [],
+        "stale": false,
+        "product_id": "sample-beauty/velvet-cream-lipstick",
+        "shade_name": "Cocoa Rose",
+        "shade_color": {
+          "hex": "#8A4B4A",
+          "method": "estimatedFromShadeDescription",
+          "plainName": "medium rosy brown",
+          "confidence": "medium"
+        },
+        "first_seen_at": "2026-12-01T10:00:00+00:00",
+        "last_verified_at": "2026-12-02T10:00:00+00:00"
+      },
+      {
+        "id": "sample-beauty/velvet-cream-lipstick/deep-fig",
+        "cells": [
+          "lips-twotone:CA"
+        ],
+        "flags": [],
+        "stale": false,
+        "product_id": "sample-beauty/velvet-cream-lipstick",
+        "shade_name": "Deep Fig",
+        "shade_color": {
+          "hex": "#5A2E33",
+          "method": "estimatedFromShadeDescription",
+          "plainName": "deep plum brown",
+          "confidence": "medium"
+        },
+        "first_seen_at": "2026-12-01T10:00:00+00:00",
+        "last_verified_at": "2026-12-02T10:00:00+00:00"
+      }
+    ]
+  }
+]

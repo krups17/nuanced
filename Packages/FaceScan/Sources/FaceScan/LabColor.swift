@@ -129,6 +129,11 @@ enum ColorMath {
         fInverse((l + 16) / 116)
     }
 
+    /// L* for a relative luminance Y; the inverse of `luminance(fromLightness:)`.
+    static func lightness(fromLuminance y: Double) -> Double {
+        116 * f(y) - 16
+    }
+
     static func parseHex(_ string: String) -> (UInt8, UInt8, UInt8)? {
         var s = Substring(string)
         if s.hasPrefix("#") { s = s.dropFirst() }

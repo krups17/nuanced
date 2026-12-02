@@ -7,6 +7,33 @@ struct RegionPixels: Sendable {
     var total = 0
     var clippedHighlights = 0
     var clippedShadows = 0
+    /// Image position of each colour, in the same order (empty when built by hand).
+    var points: [SIMD2<Int32>] = []
+
+    /// Each colour averaged in linear light with the region's other pixels within `radius` (a square
+    /// window), so ranking pixels by lightness picks real shading rather than sensor noise. The colours
+    /// unchanged when there are no positions.
+    func smoothed(radius: Int) -> [LabColor] {
+        guard radius > 0, points.count == colors.count, let first = points.first else { return colors }
+        var lo = first, hi = first
+        for p in points { lo = pointwiseMin(lo, p); hi = pointwiseMax(hi, p) }
+        let width = Int(hi.x - lo.x) + 1, height = Int(hi.y - lo.y) + 1
+        var grid = [Int](repeating: -1, count: width * height)
+        for (i, p) in points.enumerated() { grid[Int(p.y - lo.y) * width + Int(p.x - lo.x)] = i }
+        let linear = colors.map { ColorMath.linearRGB(from: $0) }
+        return points.map { p in
+            let cx = Int(p.x - lo.x), cy = Int(p.y - lo.y)
+            var r = 0.0, g = 0.0, b = 0.0, n = 0.0
+            for y in max(0, cy - radius)...min(height - 1, cy + radius) {
+                for x in max(0, cx - radius)...min(width - 1, cx + radius) {
+                    let j = grid[y * width + x]
+                    guard j >= 0 else { continue }
+                    r += linear[j].0; g += linear[j].1; b += linear[j].2; n += 1
+                }
+            }
+            return ColorMath.lab(linearRed: r / n, green: g / n, blue: b / n)
+        }
+    }
 }
 
 enum Sampler {
@@ -31,6 +58,7 @@ enum Sampler {
                     result.clippedShadows += 1
                 } else {
                     result.colors.append(ColorMath.lab(r8: r, g8: g, b8: bl))
+                    result.points.append(SIMD2(Int32(x), Int32(y)))
                 }
             }
         }

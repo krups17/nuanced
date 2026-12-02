@@ -72,7 +72,7 @@ public struct ToneProfileConfiguration: Codable, Sendable, Equatable {
     /// Provisional. At or above this it reads high. Must be above `contrastMediumRatio`.
     public var contrastHighRatio: Double = 2.3
     /// Provisional. Hair counts for more than the eyes because it covers far more of what is seen.
-    /// Both weights must be positive.
+    /// Both weights must be in 0 (exclusive) ... 10; only their ratio matters.
     public var contrastHairWeight: Double = 2
     public var contrastEyeWeight: Double = 1
 
@@ -210,8 +210,8 @@ public struct ToneProfileConfiguration: Codable, Sendable, Equatable {
 
         try require(contrastMediumRatio >= 1 && isIncreasing([contrastMediumRatio, contrastHighRatio]),
                     "contrast ratios must be at least 1 and increasing")
-        try require(contrastHairWeight.isFinite && contrastHairWeight > 0 && contrastEyeWeight.isFinite && contrastEyeWeight > 0,
-                    "contrast weights must be positive")
+        try require([contrastHairWeight, contrastEyeWeight].allSatisfy { $0 > 0 && $0 <= 10 },
+                    "contrast weights must be in 0 (exclusive) ... 10")
 
         try require(lipLighterRatio > 0 && isIncreasing([lipLighterRatio, lipSlightlyDeeperRatio, lipDeeperRatio, lipMuchDeeperRatio]),
                     "lip depth ratios must be positive and increasing")

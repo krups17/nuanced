@@ -5,6 +5,8 @@ import os
 nonisolated enum CameraError: Error {
     case unavailable
     case configurationFailed
+    /// The session neither started nor was interrupted; a runtime error says why.
+    case startFailed
     case captureFailed
 }
 
@@ -13,6 +15,16 @@ nonisolated enum CameraError: Error {
 /// Session work runs on `sessionQueue` and frames arrive on `frameQueue`; state shared with the
 /// delegate callbacks sits behind `state`'s lock.
 nonisolated final class CameraSession: NSObject, @unchecked Sendable {
+    /// Changes the session reports by itself, on AVFoundation's queues.
+    enum Event: Sendable {
+        /// A call, Siri or another app took the camera. The session stops, and restarts on its own
+        /// when the interruption ends.
+        case interrupted
+        case interruptionEnded
+        /// A runtime error stopped the session for good.
+        case failed
+    }
+
     let captureSession = AVCaptureSession()
 
     private let sessionQueue = DispatchQueue(label: "\(AppInfo.subsystem).camera.session")
@@ -23,9 +35,12 @@ nonisolated final class CameraSession: NSObject, @unchecked Sendable {
     private let logger = Logger(subsystem: AppInfo.subsystem, category: "camera")
     /// Only touched on `sessionQueue`.
     private var isConfigured = false
+    /// Whether the session was last asked to run. Only touched on `sessionQueue`.
+    private var shouldRun = false
 
     private struct State {
         var onFrame: (@Sendable (CGImage) -> Void)?
+        var onEvent: (@Sendable (Event) -> Void)?
         var frameInFlight = false
         var lastFrameTime: TimeInterval = 0
         var photoContinuation: CheckedContinuation<Data, any Error>?
@@ -42,19 +57,41 @@ nonisolated final class CameraSession: NSObject, @unchecked Sendable {
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
     }
 
+    override init() {
+        super.init()
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(sessionWasInterrupted), name: AVCaptureSession.wasInterruptedNotification, object: captureSession)
+        center.addObserver(self, selector: #selector(sessionInterruptionEnded), name: AVCaptureSession.interruptionEndedNotification, object: captureSession)
+        center.addObserver(self, selector: #selector(sessionRuntimeError), name: AVCaptureSession.runtimeErrorNotification, object: captureSession)
+    }
+
+    /// `onEvent` is called on AVFoundation's queues for every `Event`.
+    func observe(_ onEvent: @escaping @Sendable (Event) -> Void) {
+        state.withLock { $0.onEvent = onEvent }
+    }
+
     /// Starts the preview. `onFrame` gets an upright, downsized frame; call `frameHandled()` when
     /// done with it to receive the next one.
-    func start(onFrame: @escaping @Sendable (CGImage) -> Void) async throws {
+    /// - Returns: Whether the session is interrupted (a call in progress, say) and so not running yet.
+    func start(onFrame: @escaping @Sendable (CGImage) -> Void) async throws -> Bool {
         state.withLock {
             $0.onFrame = onFrame
             $0.frameInFlight = false
         }
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, any Error>) in
             sessionQueue.async {
                 do {
                     try self.configureIfNeeded()
+                    self.shouldRun = true
                     if !self.captureSession.isRunning { self.captureSession.startRunning() }
-                    continuation.resume()
+                    // startRunning blocks until the session runs, is interrupted or has failed.
+                    if self.captureSession.isInterrupted {
+                        continuation.resume(returning: true)
+                    } else if self.captureSession.isRunning {
+                        continuation.resume(returning: false)
+                    } else {
+                        continuation.resume(throwing: CameraError.startFailed)
+                    }
                 } catch {
                     continuation.resume(throwing: error)
                 }
@@ -63,10 +100,16 @@ nonisolated final class CameraSession: NSObject, @unchecked Sendable {
     }
 
     func stop() {
-        state.withLock { $0.onFrame = nil }
+        stopFrames()
         sessionQueue.async {
+            self.shouldRun = false
             if self.captureSession.isRunning { self.captureSession.stopRunning() }
         }
+    }
+
+    /// No more frames, but the session keeps running (a photo is still being taken).
+    func stopFrames() {
+        state.withLock { $0.onFrame = nil }
     }
 
     func frameHandled() {
@@ -86,6 +129,15 @@ nonisolated final class CameraSession: NSObject, @unchecked Sendable {
                 return
             }
             sessionQueue.async {
+                // During an interruption (a call, Siri) the session stops and its connection goes
+                // inactive; capturePhoto would then raise an Objective-C exception and crash.
+                guard self.captureSession.isRunning, !self.captureSession.isInterrupted,
+                      let connection = self.photoOutput.connection(with: .video), connection.isActive, connection.isEnabled
+                else {
+                    self.logger.error("Shutter pressed while the camera wasn't running")
+                    self.takePhotoContinuation()?.resume(throwing: CameraError.captureFailed)
+                    return
+                }
                 let settings = AVCapturePhotoSettings()
                 settings.photoQualityPrioritization = self.photoOutput.maxPhotoQualityPrioritization
                 self.photoOutput.capturePhoto(with: settings, delegate: self)
@@ -134,6 +186,34 @@ nonisolated final class CameraSession: NSObject, @unchecked Sendable {
         state.withLock { state in
             defer { state.photoContinuation = nil }
             return state.photoContinuation
+        }
+    }
+
+    private func send(_ event: Event) {
+        state.withLock { $0.onEvent }?(event)
+    }
+
+    @objc private func sessionWasInterrupted(_ notification: Notification) {
+        let reason = notification.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int
+        logger.info("Camera interrupted, reason \(reason.map(String.init) ?? "unknown", privacy: .public)")
+        send(.interrupted)
+    }
+
+    @objc private func sessionInterruptionEnded(_ notification: Notification) {
+        send(.interruptionEnded)
+    }
+
+    /// Apple's advice: after a media services reset, start the session again if it was meant to be
+    /// running. Any other runtime error has stopped the camera.
+    @objc private func sessionRuntimeError(_ notification: Notification) {
+        let error = notification.userInfo?[AVCaptureSessionErrorKey] as? AVError
+        logger.error("Camera runtime error: \(String(describing: error), privacy: .public)")
+        if error?.code == .mediaServicesWereReset {
+            sessionQueue.async {
+                if self.shouldRun, !self.captureSession.isRunning { self.captureSession.startRunning() }
+            }
+        } else {
+            send(.failed)
         }
     }
 }

@@ -1,65 +1,86 @@
 # Recs
 
-Nuanced's side of makeup recommendations: the request and response models shared with the `recommend`
-Edge Function (`supabase/`), an on-device colour check of each recommended shade, and nuance rules. Swift 6,
-iOS 17 / macOS 14, no third-party dependencies. Uses `LabColor` from `../FaceScan`.
+Nuanced's on-device makeup matching. The app downloads a shared catalogue (no personal data goes up) and
+matches the person against it on the phone, with no AI and no per-person server call. The catalogue is
+researched and refreshed on a schedule by `supabase/functions/refresh-catalogue`. Swift 6, iOS 17 / macOS 14,
+no third-party dependencies; uses `LabColor` from `../FaceScan` and the profile from `../ToneProfile`.
+
+## Using it
 
 ```swift
-let request = RecRequest(depth: .extraDeep, depthConfirmed: true,
-                         undertoneScore: 0.3, rednessScore: -0.2, chromaScore: -0.4, contrast: .high,
-                         skinLab: profile.skin, upperLipLab: profile.lips?.upper, lowerLipLab: profile.lips?.lower,
-                         nuances: [Nuance(kind: .twoToneLips, area: .lips, source: .scan)],
-                         market: .canada, category: .lips)
-let response = try await client.recommendations(for: request)        // any RecommendationClient
-let recs = Reconciler().reconcile(response, for: request)            // [ReconciledRecommendation]
-recs[0].verdict          // the model's verdict, lowered to .caution when the formula conflicts with a nuance
-recs[0].colourCheck      // .agrees, .disagrees([why]), .notChecked, .notApplicable
-recs[0].confidence       // lower when the colour maths and the model disagree
-recs[0].explanations     // plain language; every colour named in words with its hex
+// Once, e.g. in the app's environment:
+let repository = CatalogueRepository(
+    source: SupabaseCatalogueSource(projectURL: projectURL, apiKey: anonOrPublishableKey),
+    store: CatalogueStore(directory: applicationSupport.appending(path: "Catalogue")))
+
+// Per screen:
+let snapshot = try await repository.catalogue(for: .lips, market: .canada)    // stored copy, refreshed when older than 3 days
+let person = MatchProfile(profile: personalColorProfile,                    // ToneProfile's PersonalColorProfile
+                          confirmedDepth: confirmedDepth,                    // nil until the person confirms; or p.depth.lighter / .deeper
+                          nuances: nuancesTheyToldUs)                        // two-tone lips from the scan are added automatically
+let result = CatalogueMatcher().match(snapshot.products, for: person, category: .lips, market: .canada)
+
+result.recommendations      // best first; ranges that don't make their shade come last as .skip
+result.yourNude             // lips: their own lip colour, in words with the hex
+result.notes                // depth not confirmed, undertone unclear, lips not measured, nothing found
+let r = result.recommendations[0]
+r.shade, r.otherShades      // the best shade (nil when there's none to suggest) and up to two more
+r.verdict, r.confidence     // .great / .good / .caution / .skip; .high / .medium / .low
+r.reasons                   // plain language, most important first; colours always in words with the hex
+r.nuanceFits                // one per nuance of theirs that applies here: suited, workable, conflicts, no evidence
+r.findings, r.reportedFlags // the colour check's findings and what wearers report about the shade
+r.range?.summary            // "This range has 2 shades near yours." / "This range doesn't make your shade."
+r.lipOpacity                // every lip product: opacity, a plain statement, and a warning when it likely won't show
+r.offer                     // price and allow-listed buy links in their market (the list can be empty)
 ```
 
-- The model's shade colours come from the web and are often wrong, so `ShadeJudge` checks each one against
-  the person's own skin and lip colours in CIELAB: runs warm or cool (from the direction of the hue shift,
-  so a pink shade isn't called warm just for being saturated), too light or too deep, ashy or chalky, may not
-  show, how a lip colour reads on each lip of two-tone lips, and whether a colour corrector suits their depth
-  (`CorrectorGuide`).
-- A judgement lists the flags it could actually decide (`evaluated`). With no lip reading, no stated
-  undertone, or a colour too grey to compare hues, those flags are "can't tell", and a model flag about
-  them isn't counted as a disagreement.
-- `NuanceRules` lowers a verdict to caution when the formula works against a stated nuance, for example a
-  thick corrector with fine lines under the eyes.
-- Every threshold is in `RecsJudgementConfiguration`, and all are provisional. Every rule compares the shade
-  with the person's own colours, using the same tolerances at every depth.
-- User-facing wording is neutral: a nuance is a feature to plan around, never a flaw, and nothing reads as a
-  diagnosis. Skin is always named as a brown or beige (`ColorNamer.skinName`).
-- Response enums decode values this build doesn't know as `.unknown`, so a newer server can't break older
-  app builds. The server reports rejected products only as `meta.dropped` (a count and reason codes).
-- `FakeRecommendationClient` and `RecsSamples.response` (a hand-written response in the server's exact
-  format, with fictional brands and URLs) are for previews and tests. Decode real responses with
-  `RecsJSON.decoder()`.
+`snapshot.isStale` is true when the download failed and the stored copy is older than `maxAge`;
+`snapshot.problems` says why, for logs. With nothing stored and no connection, `catalogue(for:market:)`
+throws `CatalogueError.unavailable`. `repository.refresh(category:market:)` downloads regardless of age.
 
-## Mapping a ToneProfile
+For previews and tests: `RecsSamples.catalogue` (a hand-written sample in the exact download format; the
+brands, shades, prices and pages are fictional and every research note starts with "SAMPLE DATA.") and
+`FakeCatalogueSource`.
 
-`Packages/ToneProfile` is still changing, so `RecRequest` is its own type, shaped after the current
-`PersonalColorProfile` (`p`) so the mapping is one line per field. "Colour stated" means
-`p.confidence.color.level != .low && !p.caveats.contains(.washedOut)`, the same test ToneProfile uses before it
-names an undertone.
+## How matching works
 
-| `RecRequest` | From |
-|---|---|
-| `depth` | `Depth(rawValue: p.depth.level.rawValue)`: the same 10 level names |
-| `depthConfirmed` | false for the scan's estimate; true once the person confirms it (or picks `p.depth.lighter` / `p.depth.deeper` instead) |
-| `undertoneScore` | `p.undertone.score` when colour is stated, otherwise nil |
-| `rednessScore` | `p.redness.score` when colour is stated, otherwise nil (negative olive, positive rosy) |
-| `chromaScore` | `p.chroma.score` when colour is stated, otherwise nil |
-| `contrast` | `p.contrast.map { ContrastLevel(rawValue: $0.level.rawValue) }`, nil when not measured |
-| `skinLab` | `p.skin` |
-| `upperLipLab`, `lowerLipLab` | `p.lips?.upper`, `p.lips?.lower` |
-| `nuances` | `.twoToneLips` (area `.lips`, source `.scan`) when `p.lips?.isTwoTone`, plus whatever the person tells the app (source `.user`) and any future scan detectors (source `.scan`) |
-| `market`, `category`, `budget` | the app's settings and the screen the person is on |
+- Only products of the chosen category, sold in the person's market and not stale, are considered.
+- `ShadeJudge` compares each shade's colour with the person's own skin and lips in CIELAB: too light or too
+  deep, runs warm or cool (from the direction of the hue shift, so a pink shade isn't called warm just for
+  being saturated), ashy or chalky, may not show, how a sheer lip colour reads over each lip, and whether a
+  colour corrector is in the family usually used at their depth (`CorrectorGuide`).
+- Foundation, skin tint, powder and concealer are matched to depth: only shades near the skin count. If none
+  is, the product gets `.skip` with no shade, and the reason says whether the range doesn't make their shade
+  (the research knows the whole range, or it has no deep shades and they're deep) or only that none of the
+  shades the app knows are near. A match is never forced.
+- Undertone is ToneProfile's family. When it isn't stated, only depth is compared, nothing is rated above
+  good, and the result says so. Olive is its own family: shades are compared with the person's own hue, so a
+  pinker brown reads cool on olive skin.
+- While depth is the photo's estimate, shades a step lighter or deeper also count as near, nothing is rated
+  above good, and confidence is one step lower. Confirming a neighbouring step moves the skin lightness into
+  that step before matching.
+- `NuanceRules` lowers a verdict to caution when the formula works against a nuance (a thick corrector with
+  fine lines under the eyes, a drying matte liquid lipstick with dry lips…), as does a research note that
+  found a conflict. Wearer reports on a shade (runs warm, ashy, white cast, sheer on deep lips) also mean
+  caution.
+- Great needs a colour known with at least medium confidence. No colour at all: good at most, low confidence,
+  and a nudge to try a swatch.
+- The order is fixed: verdict, then confidence, then (for depth-matched products) closeness, then id. The same
+  catalogue and person always give the same list, whatever order the download came in.
+- Every threshold is in `RecsJudgementConfiguration`, and all are provisional. Every rule compares a shade with
+  the person's own colours, with the same tolerances at every depth.
+- Wording is neutral: a nuance is a feature to plan around, never a flaw, and nothing reads as a diagnosis.
+  Skin is always named as a brown or beige (`ColorNamer.skinName`).
+- ToneProfile's redness, chroma and contrast readings aren't used by any rule yet.
 
-If ToneProfile renames a level or changes a score's sign or scale, change this mapping, not the wire format:
-the server's buckets use ToneProfile's current thresholds (±0.4 slightly, ±1 clearly).
+## Downloading
+
+`SupabaseCatalogueSource` reads `catalogue_products` with the shades embedded, through the project's REST API,
+in pages of 200 ordered by id, leaving stale rows out. It sends the key as `apikey` and as a bearer token, the
+same two headers supabase-js sends to the REST API without a signed-in user. A row this
+build can't read (an unknown category, a missing field) is skipped and counted in `skippedRows`; enum values
+it doesn't know decode as `.unknown`. `CatalogueStore` keeps one JSON file per category and market, written
+atomically.
 
 ```sh
 swift test

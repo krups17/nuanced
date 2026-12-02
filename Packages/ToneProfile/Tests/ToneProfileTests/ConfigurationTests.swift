@@ -92,6 +92,7 @@ struct ConfigurationTests {
         ("contrast high below medium", { $0.contrastHighRatio = 1.4 }),
         ("hair weight 0", { $0.contrastHairWeight = 0 }),
         ("eye weight NaN", { $0.contrastEyeWeight = .nan }),
+        ("hair weight 1e300", { $0.contrastHairWeight = 1e300 }),
         ("lip ratios out of order", { $0.lipDeeperRatio = 1.5 }),
         ("lip lighter ratio 0", { $0.lipLighterRatio = 0 }),
         ("lip hue shifts out of order", { $0.lipMuchRedderHueShift = -5 }),

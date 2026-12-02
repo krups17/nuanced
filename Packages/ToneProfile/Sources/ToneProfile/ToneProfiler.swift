@@ -18,7 +18,11 @@ import Foundation
 ///   redness below typical but colouring that isn't soft keeps its hue family (warm, say) "with a slight
 ///   olive lean". Otherwise the family is the hue reading's cool … warm. Neutral or cooler hues are never
 ///   olive, so a less saturated photo of neutral skin can't turn it olive; for a warm hue, though, a much
-///   less saturated photo can move the family from warm to olive. STATS_PLACEHOLDER
+///   less saturated photo can move the family from warm to olive. In an even sample (hue ±12° from typical
+///   in 1.5° steps, saturation ×0.74–1.35) a third of the warm-side and of the clearly warm hue readings
+///   read olive, the same at light (L* 70–86) and deep (L* 22–38) skin, all from the less saturated rows.
+///   At typical saturation a yellower hue never reads olive: it's neutral-warm from about +3°, warm from
+///   +7°, with a slight olive lean from about +4–5° (rotating the hue yellower also lowers red).
 /// - The summary's extra words only name a redness that `redness.label` agrees with: "golden" for warm
 ///   skin whose red is about typical (the warmth comes from more yellow), "rosy" only when red is above
 ///   typical, never olive together with rosy or golden.

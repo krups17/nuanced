@@ -9,7 +9,7 @@ public enum ShadeFinding: String, Codable, Sendable, CaseIterable {
     /// A corrector outside the colour family usually used at this depth, or too muted to correct.
     case correctorColourOff
 
-    /// The model flag that says the same thing, if there is one.
+    /// The research flag that says the same thing, if there is one.
     var flag: ProductFlag? {
         switch self {
         case .runsWarm: .runsWarm
@@ -41,17 +41,8 @@ enum JudgementMode: Equatable {
         }
     }
 
-    /// Model flags this mode can confirm or contradict, when it has what it needs (see `evaluated`).
-    var checkableFlags: Set<ProductFlag> {
-        switch self {
-        case .complexion, .concealer: [.runsWarm, .runsCool, .ashyRisk, .tooLight, .tooDark]
-        case .corrector, .onSkin: [.ashyRisk]
-        case .blush: [.runsWarm, .runsCool, .ashyRisk]
-        case .bronzer: [.runsWarm, .ashyRisk, .tooLight]
-        case .lips: [.runsWarm, .runsCool, .ashyRisk, .sheerOnDeepLips]
-        case .notJudged: []
-        }
-    }
+    /// Products matched to the skin's own depth, where a shade either is near it or isn't.
+    var matchesSkinDepth: Bool { self == .complexion || self == .concealer }
 }
 
 public struct ShadeMetrics: Sendable, Equatable {
@@ -86,7 +77,7 @@ public struct ShadeJudgement: Sendable, Equatable {
     public var notes: [String]
 }
 
-/// Judges a product's shade against the person's own colours, independently of what the model said.
+/// Judges a shade against the person's own colours.
 public struct ShadeJudge: Sendable {
     public var configuration: RecsJudgementConfiguration
 
@@ -94,23 +85,25 @@ public struct ShadeJudge: Sendable {
         self.configuration = configuration
     }
 
-    /// Nil when the product has no shade hex, or is a type that isn't judged by colour (mascara, brow).
-    public func judge(_ product: Product, for request: RecRequest) -> ShadeJudgement? {
-        guard let hex = product.shadeColor.hex, let shade = LabColor(hex: hex) else { return nil }
+    /// Nil when the shade has no usable hex, or the product isn't judged by colour (mascara, brow).
+    public func judge(_ shade: CatalogueShade, of product: CatalogueProduct, for profile: MatchProfile) -> ShadeJudgement? {
+        guard let hex = shade.shadeColor.hex, let color = LabColor(hex: hex) else { return nil }
         return judge(
-            shade: shade, type: product.productType, finish: product.formula.finish,
-            coverage: product.formula.coverage, for: request)
+            shade: color, type: product.productType, finish: product.formula.finish,
+            coverage: product.formula.coverage, for: profile)
     }
 
     public func judge(
         shade: LabColor, type: ProductType, finish: Finish = .unknown, coverage: Coverage = .unknown,
-        for request: RecRequest
+        for profile: MatchProfile
     ) -> ShadeJudgement? {
         let mode = JudgementMode(type)
         guard mode != .notJudged else { return nil }
         let cfg = configuration
-        let skin = request.skinLab
-        let hueReliable = min(Self.saturation(shade), Self.saturation(skin)) >= cfg.minSaturationForHue
+        let skin = profile.skin
+        // Without a stated undertone the photo's colour isn't trustworthy: only lightness is compared.
+        let colourReliable = profile.undertone != nil
+        let hueReliable = colourReliable && min(Self.saturation(shade), Self.saturation(skin)) >= cfg.minSaturationForHue
         let metrics = ShadeMetrics(
             lightness: shade.l - skin.l,
             chroma: shade.chroma - skin.chroma,
@@ -125,11 +118,15 @@ public struct ShadeJudge: Sendable {
 
         switch mode {
         case .complexion, .concealer:
-            evaluated.formUnion([.tooLight, .tooDark, .ashyRisk])
-            let maxLighter = mode == .concealer ? cfg.concealerMaxLighter : cfg.complexionLightnessTolerance
+            evaluated.formUnion([.tooLight, .tooDark])
+            let extra = profile.depthConfirmed ? 0 : cfg.unconfirmedDepthExtraTolerance
+            let maxLighter = (mode == .concealer ? cfg.concealerMaxLighter : cfg.complexionLightnessTolerance) + extra
             if metrics.lightness > maxLighter { findings.insert(.tooLight) }
-            if metrics.lightness < -cfg.complexionLightnessTolerance { findings.insert(.tooDark) }
-            if metrics.chroma < -cfg.ashyChromaDeficit { findings.insert(.ashyRisk) }
+            if metrics.lightness < -(cfg.complexionLightnessTolerance + extra) { findings.insert(.tooDark) }
+            if colourReliable {
+                evaluated.insert(.ashyRisk)
+                if metrics.chroma < -cfg.ashyChromaDeficit { findings.insert(.ashyRisk) }
+            }
             // Warm or cool needs a trustworthy hue: extra saturation alone could be orange or pink.
             if let dh = metrics.hue {
                 evaluated.formUnion([.runsWarm, .runsCool])
@@ -137,44 +134,54 @@ public struct ShadeJudge: Sendable {
             }
 
         case .corrector:
-            evaluated.insert(.ashyRisk)
-            let family = CorrectorGuide.family(for: request.depth)
+            let family = CorrectorGuide.family(for: profile.depth)
             if shade.chroma < cfg.correctorMinChroma || !family.hues.contains(shade.hueDegrees) {
                 findings.insert(.correctorColourOff)
             }
-            if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
+            if colourReliable {
+                evaluated.insert(.ashyRisk)
+                if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
+            }
             if !findings.isEmpty {
                 notes.append(
-                    "For \(request.depth.name) skin, \(family.name) correctors are the usual starting point; this one looks like \(shadeText). This is a rough guide, so check how it looks on you.")
+                    "For \(profile.depth.name) skin, \(family.name) correctors are the usual starting point; this one looks like \(shadeText). This is a rough guide, so check how it looks on you.")
             }
 
         case .blush, .onSkin:
-            evaluated.insert(.ashyRisk)
-            if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
+            if colourReliable {
+                evaluated.insert(.ashyRisk)
+                if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
+            }
             if metrics.deltaE < cfg.minVisibleDeltaE { findings.insert(.mayNotShow) }
-            if mode == .blush, let lean = undertoneLean(shade, request) {
+            if mode == .blush, let lean = undertoneLean(shade, profile) {
                 evaluated.formUnion([.runsWarm, .runsCool])
                 findings.formUnion(lean)
             }
 
         case .bronzer:
-            evaluated.formUnion([.tooLight, .ashyRisk, .runsWarm])
+            evaluated.insert(.tooLight)
             if metrics.lightness > 0 {
-                findings.formUnion([.tooLight, .ashyRisk])
+                findings.insert(.tooLight)
             } else if metrics.lightness > -cfg.bronzerMinDepth {
                 findings.insert(.mayNotShow)
             }
-            if metrics.chroma > cfg.bronzerWarmChromaExcess { findings.insert(.runsWarm) }
-            if metrics.chroma < -cfg.ashyChromaDeficit { findings.insert(.ashyRisk) }
+            if colourReliable {
+                evaluated.formUnion([.ashyRisk, .runsWarm])
+                if metrics.lightness > 0 { findings.insert(.ashyRisk) }
+                if metrics.chroma > cfg.bronzerWarmChromaExcess { findings.insert(.runsWarm) }
+                if metrics.chroma < -cfg.ashyChromaDeficit { findings.insert(.ashyRisk) }
+            }
 
         case .lips:
-            evaluated.insert(.ashyRisk)
-            if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
-            if let lean = undertoneLean(shade, request) {
+            if colourReliable {
+                evaluated.insert(.ashyRisk)
+                if isChalky(shade, on: skin) { findings.insert(.ashyRisk) }
+            }
+            if let lean = undertoneLean(shade, profile) {
                 evaluated.formUnion([.runsWarm, .runsCool])
                 findings.formUnion(lean)
             }
-            let readout = lipReadout(shade: shade, type: type, finish: finish, coverage: coverage, request: request)
+            let readout = lipReadout(shade: shade, type: type, finish: finish, coverage: coverage, profile: profile)
             lips = readout
             let results = [readout.onUpperLip, readout.onLowerLip].compactMap(\.self)
             // Whether a sheer colour shows as its swatch depends on the lip under it: no lip reading, no verdict.
@@ -223,36 +230,39 @@ public struct ShadeJudge: Sendable {
             && Self.saturation(shade) <= Self.saturation(skin) * cfg.chalkyMaxSaturationRatio
     }
 
-    /// Coral/orange shades against a clearly cool undertone, blue-pinks against a clearly warm one. Nil when
-    /// there's no undertone to compare with; an empty set when there is and nothing leans against it.
-    func undertoneLean(_ shade: LabColor, _ request: RecRequest) -> Set<ShadeFinding>? {
+    /// Coral or orange against a cool undertone, blue-pink against a warm one. Neutral and olive undertones
+    /// get no lean (provisional: both are usually described as wearing either). Nil when the undertone isn't
+    /// stated; an empty set when it is and nothing leans against it.
+    func undertoneLean(_ shade: LabColor, _ profile: MatchProfile) -> Set<ShadeFinding>? {
         let cfg = configuration
-        guard let undertone = request.undertoneScore else { return nil }
+        guard let undertone = profile.undertone else { return nil }
         guard shade.chroma >= cfg.undertoneLeanMinChroma else { return [] }
         let h = shade.hueDegrees
-        if undertone <= -cfg.undertoneStrength, cfg.warmHues.contains(h) { return [.runsWarm] }
-        if undertone >= cfg.undertoneStrength, h >= cfg.coolHueStart || h < cfg.coolHueEnd { return [.runsCool] }
-        return []
+        switch undertone {
+        case .cool, .neutralCool: return cfg.warmHues.contains(h) ? [.runsWarm] : []
+        case .warm, .neutralWarm: return h >= cfg.coolHueStart || h < cfg.coolHueEnd ? [.runsCool] : []
+        case .neutral, .olive: return []
+        }
+    }
+
+    /// How opaque a lip product is likely to be: a stated coverage wins; a liner of unknown coverage counts as
+    /// opaque, a gloss or balm as sheer.
+    func lipOpacity(type: ProductType, finish: Finish, coverage: Coverage) -> Double {
+        let cfg = configuration
+        if coverage == .unknown && type == .lipLiner { return cfg.lipOpacity[.full] ?? 0.9 }
+        if coverage == .unknown && (finish == .glossy || type == .lipGloss || type == .lipBalm) { return cfg.glossOpacity }
+        return cfg.lipOpacity[coverage] ?? 0.7
     }
 
     func lipReadout(
-        shade: LabColor, type: ProductType, finish: Finish, coverage: Coverage, request: RecRequest
+        shade: LabColor, type: ProductType, finish: Finish, coverage: Coverage, profile: MatchProfile
     ) -> LipReadout {
-        let cfg = configuration
-        let opacity: Double =
-            if coverage == .unknown && type == .lipLiner {
-                // Liners are usually opaque; a stated coverage wins.
-                cfg.lipOpacity[.full] ?? 0.9
-            } else if coverage == .unknown && (finish == .glossy || type == .lipGloss || type == .lipBalm) {
-                cfg.glossOpacity
-            } else {
-                cfg.lipOpacity[coverage] ?? 0.7
-            }
-        let upper = request.upperLipLab.map { Self.layer(shade, over: $0, opacity: opacity) }
-        let lower = request.lowerLipLab.map { Self.layer(shade, over: $0, opacity: opacity) }
+        let opacity = lipOpacity(type: type, finish: finish, coverage: coverage)
+        let upper = profile.lips.map { Self.layer(shade, over: $0.upper, opacity: opacity) }
+        let lower = profile.lips.map { Self.layer(shade, over: $0.lower, opacity: opacity) }
         var stillVisible: Bool?
-        if request.hasTwoToneLips, let upper, let lower {
-            stillVisible = upper.distance(to: lower) > cfg.twoToneVisibleDeltaE
+        if profile.hasTwoToneLips, let upper, let lower {
+            stillVisible = upper.distance(to: lower) > configuration.twoToneVisibleDeltaE
         }
         return LipReadout(opacity: opacity, onUpperLip: upper, onLowerLip: lower, twoToneStillVisible: stillVisible)
     }

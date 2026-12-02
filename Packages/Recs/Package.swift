@@ -8,18 +8,26 @@ let package = Package(
         .library(name: "Recs", targets: ["Recs"]),
     ],
     dependencies: [
-        // For LabColor only; FaceScan isn't modified from here.
+        // LabColor from FaceScan and the person's profile from ToneProfile; neither is modified from here.
         .package(path: "../FaceScan"),
+        .package(path: "../ToneProfile"),
     ],
     targets: [
         .target(
             name: "Recs",
-            dependencies: [.product(name: "FaceScan", package: "FaceScan")],
-            resources: [.copy("Resources/sample-response.json")]
+            dependencies: [
+                .product(name: "FaceScan", package: "FaceScan"),
+                .product(name: "ToneProfile", package: "ToneProfile"),
+            ],
+            resources: [.copy("Resources/sample-catalogue.json")]
         ),
         .testTarget(
             name: "RecsTests",
-            dependencies: ["Recs"],
+            dependencies: [
+                "Recs",
+                .product(name: "FaceScan", package: "FaceScan"),
+                .product(name: "ToneProfile", package: "ToneProfile"),
+            ],
             resources: [.copy("Fixtures")]
         ),
     ],

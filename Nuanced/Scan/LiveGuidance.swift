@@ -13,6 +13,8 @@ nonisolated enum LiveGuidance: Equatable, Sendable {
     case holdStill
     case light(QualityIssue)
     case ready
+    /// A call, Siri or another app has taken the camera; it comes back by itself afterwards.
+    case paused
 
     var text: String {
         switch self {
@@ -30,6 +32,7 @@ nonisolated enum LiveGuidance: Equatable, Sendable {
         case .light(.colorCast): "Daylight gives the truest colours"
         case .light: "Face the light"
         case .ready: "Looks good. Take the photo."
+        case .paused: "The camera is paused"
         }
     }
 
@@ -44,6 +47,7 @@ nonisolated enum LiveGuidance: Equatable, Sendable {
         case .holdStill: "hand.raised"
         case .light: "sun.max"
         case .ready: "checkmark.circle"
+        case .paused: "pause.circle"
         }
     }
 

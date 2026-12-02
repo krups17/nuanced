@@ -78,24 +78,58 @@ extension PersonalColorProfile {
     }
 
     public struct Undertone: Codable, Sendable, Equatable {
-        /// The undertone as the user sees it and the one to choose shades by: cool, neutral or warm (with
-        /// in-between steps), or olive. Olive is its own family, never "warm" as well. Only shown when
+        /// The undertone as the user sees it: cool, neutral or warm (with in-between steps), or olive. Choose
+        /// shades and wording from this. Olive is its own family, never "warm" as well. Only shown when
         /// `isStated`.
         public var family: UndertoneFamily
-        /// (hue − typical hue at this L*) / `undertoneUnitDegrees`: negative is cool (pinker), positive warm
-        /// (yellower), 0 typical; ±1 is clearly cool or warm. The raw hue reading: less red (olive skin) also
-        /// turns the hue yellower, so this alone reads olive skin as warm. Use `family`.
-        public var score: Double
-        /// The raw hue reading graded; see `score`.
-        public var label: UndertoneLabel
+        /// Not for wording or shade choice; use `family`. (hue − typical hue at this L*) /
+        /// `undertoneUnitDegrees`: negative is pinker, positive yellower, 0 typical. Less red (olive skin)
+        /// also turns the hue yellower, so this reads olive skin as warm.
+        public var hueScore: Double
+        /// Not for wording or shade choice; use `family`. `hueScore` graded.
+        public var hueLabel: UndertoneLabel
         /// `false` when the photo can't support an undertone (colour confidence low, or washed out); the
-        /// summary then says "undertone unclear" and doesn't name the label or an olive lean.
+        /// summary then says "undertone unclear" and doesn't name the family or an olive lean.
         public var isStated: Bool
         /// b*/(L*+16) as a fraction of typical at this L*. Like `redness`, this moves with overall saturation.
         public var yellownessRatio: Double
         /// Skin hue angle and the typical hue at this L*, in degrees, for comparing products in the same terms.
         public var hueDegrees: Double
         public var typicalHueDegrees: Double
+
+        init(
+            family: UndertoneFamily, hueScore: Double, hueLabel: UndertoneLabel, isStated: Bool,
+            yellownessRatio: Double, hueDegrees: Double, typicalHueDegrees: Double
+        ) {
+            self.family = family
+            self.hueScore = hueScore
+            self.hueLabel = hueLabel
+            self.isStated = isStated
+            self.yellownessRatio = yellownessRatio
+            self.hueDegrees = hueDegrees
+            self.typicalHueDegrees = typicalHueDegrees
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case family, hueScore, hueLabel, isStated, yellownessRatio, hueDegrees, typicalHueDegrees
+        }
+
+        /// Names these fields had before `hueScore` and `hueLabel`.
+        private enum EarlierKeys: String, CodingKey { case score, label }
+
+        /// Also reads profiles saved with the earlier names `score` and `label`.
+        public init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let earlier = try decoder.container(keyedBy: EarlierKeys.self)
+            family = try c.decode(UndertoneFamily.self, forKey: .family)
+            hueScore = try c.decodeIfPresent(Double.self, forKey: .hueScore) ?? earlier.decode(Double.self, forKey: .score)
+            hueLabel = try c.decodeIfPresent(UndertoneLabel.self, forKey: .hueLabel)
+                ?? earlier.decode(UndertoneLabel.self, forKey: .label)
+            isStated = try c.decode(Bool.self, forKey: .isStated)
+            yellownessRatio = try c.decode(Double.self, forKey: .yellownessRatio)
+            hueDegrees = try c.decode(Double.self, forKey: .hueDegrees)
+            typicalHueDegrees = try c.decode(Double.self, forKey: .typicalHueDegrees)
+        }
     }
 
     public enum UndertoneLabel: String, Codable, Sendable, CaseIterable, Comparable {
@@ -150,15 +184,17 @@ extension PersonalColorProfile {
         public var rednessRatio: Double
     }
 
-    /// Olive skin looks greenish or greyish: less red than typical, not vivid, and not pinker than typical.
-    /// Redness below typical with vivid colouring is a strongly yellow skin, reported as warm; with a pinker
-    /// hue it's a greyish pink, reported as cool.
+    /// Olive skin looks greenish or greyish: a yellower hue than typical that comes with less red and soft
+    /// colouring. Less red with vivid colouring is a strongly yellow skin, reported as warm; less red at a
+    /// neutral or pinker hue is just a less saturated or greyish-pink photo, never olive.
     public enum OliveLean: String, Codable, Sendable, CaseIterable {
-        /// Redness not below typical, colouring vivid, hue cooler than neutral, or the undertone not stated.
+        /// Hue below neutral-warm, redness not below typical, colouring vivid, or the undertone not stated.
         case none
-        /// Redness slightly olive: the undertone family stays hue-based, "with a slight olive lean".
+        /// Hue at least neutral-warm, redness below typical, colouring not vivid, but not all of `.olive`:
+        /// the family stays hue-based, "with a slight olive lean".
         case slight
-        /// Redness clearly olive: the undertone family is `.olive`.
+        /// Hue at least neutral-warm, redness clearly olive and colouring at least slightly soft: the family
+        /// is `.olive`.
         case olive
     }
 

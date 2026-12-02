@@ -1,7 +1,36 @@
 import FaceScan
+import ToneProfile
 
 /// Plain descriptive names for measured colours, so no reading depends on seeing the swatch.
+/// Use `skin` for skin and `lips` for lips; `describe` is for eyes, hair and anything else.
 nonisolated enum ColourName {
+    /// Skin is always a beige, tan or brown, never grey, charcoal or black, however dim or muted the
+    /// photo. Its depth word comes from ToneProfile's depth scale (via `ProfileWording`), so it matches
+    /// the profile, except that it tops out at "very deep": the colour name has no "extra" or "ultra".
+    static func skin(_ lab: LabColor) -> String {
+        let level = try? ToneProfiler().profile(ToneProfileInput(skin: lab)).depth.level
+        let depth = level.map { $0 >= .veryDeep ? "very deep" : ProfileWording.word(for: $0) }
+            ?? Self.depth(max(lab.l, 15))
+        let hue = lab.hueDegrees
+        let warmSide = hue < 100 || hue >= 330
+        let tone = lab.chroma < 14 || !warmSide ? "neutral"
+            : hue < 40 || hue >= 330 ? "rosy"
+            : hue < 65 ? "warm"
+            : "golden"
+        let noun = lab.l >= 70 ? "beige" : lab.l >= 55 ? "tan" : "brown"
+        return "\(depth) \(tone) \(noun)"
+    }
+
+    /// Lips use the general names, except that a dim or muted lip is a "very deep" or "muted" brown or
+    /// plum, never black, charcoal or grey.
+    static func lips(_ lab: LabColor) -> String {
+        let muted = lab.chroma < (lab.l < 30 ? 4 : 6)
+        guard lab.l < 15 || muted else { return describe(lab) }
+        let hue = lab.hueDegrees
+        let family = hue < 100 || hue >= 330 ? "brown" : "plum"
+        return "\(depth(max(lab.l, 15)))\(muted ? " muted" : "") \(family)"
+    }
+
     /// A lowercase name such as "medium-deep warm brown", built from depth (L*), hue family and chroma.
     ///
     /// Depth uses "deep" rather than "dark" throughout: the same words describe skin, and "deep" is
@@ -40,8 +69,10 @@ nonisolated enum ColourName {
     /// For two colours shown together (upper and lower lip): when they get the same name, whether
     /// the first is visibly deeper or lighter, so the names alone still tell them apart. `nil` when
     /// the names already differ or the lightness gap is too small to see.
-    static func depth(of lab: LabColor, comparedWith other: LabColor) -> Depth? {
-        guard describe(lab) == describe(other), abs(lab.l - other.l) >= 3 else { return nil }
+    static func depth(
+        of lab: LabColor, comparedWith other: LabColor, naming name: (LabColor) -> String = describe
+    ) -> Depth? {
+        guard name(lab) == name(other), abs(lab.l - other.l) >= 3 else { return nil }
         return lab.l < other.l ? .deeper : .lighter
     }
 
