@@ -1,4 +1,4 @@
-# Umber
+# Nuanced
 
 A personal iOS app (working name) for colour analysis and makeup matching. This repo currently holds
 only the first piece: `FaceScan`, a Swift package that measures skin, lip, eye and hair colour from a
